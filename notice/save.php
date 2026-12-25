@@ -3,7 +3,8 @@
 require_once("../config/session.php");
 require_once("../config/database.php");
 
-if(isset($_POST['title'])){
+if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['title'])){
+    crims_require_csrf();
 
     $title = trim($_POST['title']);
     $category = trim($_POST['category']);

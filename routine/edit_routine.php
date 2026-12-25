@@ -2,13 +2,14 @@
 require_once("../config/session.php");
 require_once("../config/database.php");
 
-$id = $_GET['id'] ?? null;
-if(!$id){
+$id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+if($id <= 0){
     header("Location: index.php");
     exit();
 }
 
 if($_SERVER['REQUEST_METHOD'] == 'POST'){
+    crims_require_csrf();
     $day_name     = trim($_POST['day_name']);
     $period_no    = trim($_POST['period_no']);
     $time_slot    = trim($_POST['time_slot']);
@@ -48,6 +49,7 @@ include("../includes/navbar.php");
             </div>
             <div class="card-body p-4">
                 <form method="POST">
+                    <?= crims_csrf_field() ?>
                     <div class="mb-3">
                         <label class="form-label fw-bold" style="color: #f8fafc !important;">Day Name</label>
                         <select name="day_name" class="form-select" required style="background-color: #0f172a !important; color: #f8fafc !important; border-color: rgba(255, 255, 255, 0.15) !important;">

@@ -1,6 +1,7 @@
 <?php
 require_once("../config/session.php");
 require_once("../config/database.php");
+crims_require_csrf();
 
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $subject_id = isset($_GET['subject_id']) ? (int)$_GET['subject_id'] : 0;

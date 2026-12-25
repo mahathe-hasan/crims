@@ -1,4 +1,8 @@
 <?php
+require_once("../config/security.php");
+crims_validate_request(['GET', 'HEAD'], 16384);
+crims_enforce_rate_limit('public_notice', 120, 60);
+
 if (file_exists("../config/database.php")) {
     require_once("../config/database.php");
 } elseif (file_exists("../database/database.php")) {
@@ -26,13 +30,14 @@ if ($db_conn instanceof PDO) {
     mysqli_stmt_execute($deleteStmt);
 }
 
-$driveUrl = "https://drive.google.com/drive/folders/1jFHHTAdlMphqw1ETwdFIRzFvSYqPhCio?usp=sharing"; 
+$driveUrl = "go.php?to=drive"; 
 
-$month = isset($_GET['month']) ? (int)$_GET['month'] : date("n");
-$year  = isset($_GET['year']) ? (int)$_GET['year'] : date("Y");
+$month = isset($_GET['month']) ? (int)$_GET['month'] : (int)date("n");
+$year  = isset($_GET['year']) ? (int)$_GET['year'] : (int)date("Y");
 
 if ($month < 1) { $month = 12; $year--; }
 if ($month > 12) { $month = 1; $year++; }
+if ($year < 2000 || $year > 2100) { $year = (int)date("Y"); }
 
 // --- Google Calendar Official Bangladesh Holiday Feed Parser & Cache ---
 function getGoogleBangladeshHolidays($year) {
@@ -927,10 +932,10 @@ $clickHandler = "onclick=\"handleDateClick('{$formattedDate}', {$holidayJson}, {
             <div class="glass-card p-4 text-center shadow-sm">
                 <h5 class="fw-bold text-white mb-3"><i class="fa-solid fa-graduation-cap text-primary me-2"></i> Result Zone Portals</h5>
                 <div class="d-flex justify-content-center align-items-center flex-wrap gap-3">
-                    <a href="https://result.bteb.gov.bd/result-search" target="_blank" class="btn btn-primary px-4 py-2 rounded-pill fw-bold shadow-sm">
+                    <a href="go.php?to=result1" target="_blank" rel="noopener noreferrer" class="btn btn-primary px-4 py-2 rounded-pill fw-bold shadow-sm">
                         <i class="fa-solid fa-arrow-up-right-from-square me-2"></i> Result Portal 1
                     </a>
-                    <a href="https://btebresultszone.com/results" target="_blank" class="btn btn-success px-4 py-2 rounded-pill fw-bold shadow-sm">
+                    <a href="go.php?to=result2" target="_blank" rel="noopener noreferrer" class="btn btn-success px-4 py-2 rounded-pill fw-bold shadow-sm">
                         <i class="fa-solid fa-arrow-up-right-from-square me-2"></i> Result Portal 2
                     </a>
                 </div>
@@ -944,7 +949,7 @@ $clickHandler = "onclick=\"handleDateClick('{$formattedDate}', {$holidayJson}, {
             <div class="glass-card p-4 text-center shadow-sm">
                 <h5 class="fw-bold text-white mb-3"><i class="fa-solid fa-credit-card text-warning me-2"></i> Semester Fee Payment</h5>
                 <div class="d-flex justify-content-center align-items-center flex-wrap gap-3">
-                    <a href="https://billpay.sonalibank.com.bd/dhkPolytechnic/Payment/" target="_blank" class="btn btn-warning px-4 py-2 rounded-pill fw-bold shadow-sm text-dark">
+                    <a href="go.php?to=payment" target="_blank" rel="noopener noreferrer" class="btn btn-warning px-4 py-2 rounded-pill fw-bold shadow-sm text-dark">
                         <i class="fa-solid fa-arrow-up-right-from-square me-2"></i> Pay Semester Fee
                     </a>
                 </div>
@@ -1055,7 +1060,7 @@ if (performance.getEntriesByType("navigation").length > 0 && performance.getEntr
 
 document.addEventListener("DOMContentLoaded", function() {
     <?php if (count($todayNotices) > 0): ?>
-        let todayNoticeList = <?= json_encode($todayNotices) ?>;
+        let todayNoticeList = <?= json_encode($todayNotices, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
         openNoticeListModal(todayNoticeList);
     <?php endif; ?>
 });

@@ -21,6 +21,7 @@ include("../includes/navbar.php");
     <div class="card-body">
 
         <form action="save.php" method="POST">
+            <?= crims_csrf_field() ?>
 
             <div class="mb-3">
 

@@ -103,7 +103,7 @@ $students = $stmt->fetchAll();
                                     <a href="edit.php?id=<?= $student['id']; ?>" class="btn btn-sm btn-warning text-dark fw-bold" title="Edit">
                                         <i class="fa-solid fa-pen"></i> Edit
                                     </a>
-                                    <a href="delete.php?id=<?= $student['id']; ?>" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this student?');" title="Delete">
+                                    <a href="delete.php?id=<?= (int)$student['id']; ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this student?');" title="Delete">
                                         <i class="fa-solid fa-trash"></i> Delete
                                     </a>
                                 </div>
@@ -155,7 +155,7 @@ $students = $stmt->fetchAll();
                                 <a href="edit.php?id=<?= $student['id']; ?>" class="btn btn-warning btn-sm text-dark fw-bold">
                                     <i class="fa-solid fa-pen me-1"></i>Edit
                                 </a>
-                                <a href="delete.php?id=<?= $student['id']; ?>" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this student?');">
+                                <a href="delete.php?id=<?= (int)$student['id']; ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this student?');">
                                     <i class="fa-solid fa-trash me-1"></i>Delete
                                 </a>
                             </div>

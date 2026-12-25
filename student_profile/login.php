@@ -1,44 +1,63 @@
 <?php
-session_start();
+require_once("../config/security.php");
+crims_validate_request(['GET', 'POST'], 16384);
+crims_enforce_rate_limit('student_login_view', 60, 60);
+crims_start_session();
 require_once("../config/database.php");
 
-if (isset($_SESSION['student_portal_id'])) {
+if (isset($_SESSION['student_portal_id']) && ($_SESSION['auth_role'] ?? '') === 'student') {
     header("Location: index.php");
     exit;
 }
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $roll     = trim($_POST['roll'] ?? '');
-    $password = trim($_POST['password'] ?? '');
+    $botError = crims_check_login_bot('student_login');
+    $roll     = trim((string)($_POST['roll'] ?? ''));
+    $password = trim((string)($_POST['password'] ?? ''));
 
-    if (!empty($roll) && !empty($password)) {
-        $stmt = $conn->prepare("SELECT * FROM students WHERE roll = ? LIMIT 1");
-        $stmt->execute([$roll]);
-        $student = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if ($student) {
-            $is_valid = false;
-
-            if (!empty($student['password'])) {
-                if (password_verify($password, $student['password'])) {
-                    $is_valid = true;
-                }
-            } else {
-                if (!empty($student['registration']) && $password === trim($student['registration'])) {
-                    $is_valid = true;
-                }
-            }
-
-            if ($is_valid) {
-                $_SESSION['student_portal_id'] = $student['id'];
-                header("Location: index.php");
-                exit;
-            } else {
-                $error = "Invalid User ID or Password!";
-            }
-        } else {
+    if ($botError !== null) {
+        $error = $botError;
+    } elseif (!empty($roll) && !empty($password)) {
+        if (strlen($roll) > 64 || strlen($password) > 255) {
             $error = "Invalid User ID or Password!";
+        } else {
+            $lockSeconds = crims_login_is_locked('student', $roll);
+            if ($lockSeconds > 0) {
+                $mins = (int)ceil($lockSeconds / 60);
+                $error = "Too many failed attempts. Please try again in {$mins} minute(s).";
+            } else {
+                $stmt = $conn->prepare("SELECT id, password, registration FROM students WHERE roll = ? LIMIT 1");
+                $stmt->execute([$roll]);
+                $student = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                $is_valid = false;
+                if ($student) {
+                    if (!empty($student['password'])) {
+                        $storedPass = (string)$student['password'];
+                        $passInfo = password_get_info($storedPass);
+                        if (!empty($passInfo['algo'])) {
+                            $is_valid = password_verify($password, $storedPass);
+                        } else {
+                            $is_valid = hash_equals($storedPass, $password);
+                        }
+                    } else {
+                        if (!empty($student['registration']) && hash_equals(trim((string)$student['registration']), $password)) {
+                            $is_valid = true;
+                        }
+                    }
+                }
+
+                if ($is_valid) {
+                    crims_login_clear_failures('student', $roll);
+                    crims_establish_student_session((int)$student['id']);
+                    header("Location: index.php");
+                    exit;
+                } else {
+                    crims_login_record_failure('student', $roll);
+                    $error = "Invalid User ID or Password!";
+                }
+            }
         }
     } else {
         $error = "Please enter both User ID and Password.";
@@ -309,6 +328,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
 
             <form method="POST" autocomplete="off">
+                <?= crims_login_bot_fields('student_login') ?>
                 <!-- User ID -->
                 <div class="mb-3">
                     <label class="form-label">User ID</label>

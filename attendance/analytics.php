@@ -164,9 +164,9 @@ $percent = ($total>0)
 
 <tr>
 
-<td><?= $row['roll']; ?></td>
+<td><?= htmlspecialchars($row['roll'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
 
-<td><?= $row['full_name']; ?></td>
+<td><?= htmlspecialchars($row['full_name'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
 
 <td><?= $total; ?></td>
 

@@ -6,8 +6,8 @@ include("../includes/header.php");
 include("../includes/sidebar.php");
 include("../includes/navbar.php");
 
-$id = $_GET['id'] ?? null;
-if (!$id) {
+$id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+if ($id <= 0) {
     echo "<script>window.location.href='../reports/index.php';</script>";
     exit();
 }
@@ -36,6 +36,7 @@ $students = $stmt_att->fetchAll();
 
 // Handle Form Submission for Update
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    crims_require_csrf();
     $course_name = $_POST['course_name'];
     $course_code = $_POST['course_code'] ?? '';
     $teacher_name = $_POST['teacher_name'];
@@ -86,7 +87,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </a>
     </div>
     <div class="card-body p-4">
-        <form method="POST" action="edit.php?id=<?= $id ?>">
+        <form method="POST" action="edit.php?id=<?= (int)$id ?>">
+            <?= crims_csrf_field() ?>
             <div class="row g-3 mb-4">
                 <div class="col-md-4">
                     <label class="form-label text-white">Subject Name</label>
@@ -136,11 +138,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div class="col-md-6">
                     <label class="form-label text-white">Date</label>
-                    <input type="date" name="class_date" class="form-control bg-secondary text-white border-0" value="<?= $session['class_date'] ?? '' ?>" required>
+                    <input type="date" name="class_date" class="form-control bg-secondary text-white border-0" value="<?= htmlspecialchars($session['class_date'] ?? '') ?>" required>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label text-white">Time</label>
-                    <input type="time" name="class_time" class="form-control bg-secondary text-white border-0" value="<?= $session['class_time'] ?? '' ?>" required>
+                    <input type="time" name="class_time" class="form-control bg-secondary text-white border-0" value="<?= htmlspecialchars($session['class_time'] ?? '') ?>" required>
                 </div>
             </div>
 

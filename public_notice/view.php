@@ -1,5 +1,8 @@
 <?php
 
+require_once("../config/security.php");
+crims_validate_request(['GET', 'HEAD'], 8192);
+crims_enforce_rate_limit('public_notice', 120, 60);
 require_once("../config/database.php");
 
 if(!isset($_GET['id'])){
@@ -8,7 +11,7 @@ if(!isset($_GET['id'])){
 }
 
 $stmt = $conn->prepare("SELECT * FROM notices WHERE id=?");
-$stmt->execute([$_GET['id']]);
+$stmt->execute([(int)$_GET['id']]);
 
 $notice = $stmt->fetch();
 
@@ -265,14 +268,23 @@ h1, h2, h3, h4, h5, h6 {
 
                 <div class="d-flex gap-2 flex-wrap pt-3 border-top border-dark-subtle" style="border-color: rgba(255,255,255,0.06) !important;">
                     <?php 
-                    $back_url = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : 'index.php';
+                    $back_url = 'index.php';
+                    if (!empty($_SERVER['HTTP_REFERER'])) {
+                        $refHost = parse_url($_SERVER['HTTP_REFERER'], PHP_URL_HOST);
+                        $refScheme = strtolower((string)parse_url($_SERVER['HTTP_REFERER'], PHP_URL_SCHEME));
+                        $currentHost = $_SERVER['HTTP_HOST'] ?? '';
+                        $currentHostOnly = explode(':', $currentHost)[0];
+                        if (in_array($refScheme, ['http', 'https'], true) && $refHost !== null && strcasecmp($refHost, $currentHostOnly) === 0) {
+                            $back_url = $_SERVER['HTTP_REFERER'];
+                        }
+                    }
                     ?>
-                    <a href="<?= $back_url ?>" class="btn-action-back">
+                    <a href="<?= htmlspecialchars($back_url, ENT_QUOTES, 'UTF-8') ?>" class="btn-action-back">
                         <i class="fa-solid fa-arrow-left"></i> Back
                     </a>
 
                     <!-- Google Drive Button for Notice attachments -->
-                    <a href="https://drive.google.com/drive/folders/1jFHHTAdlMphqw1ETwdFIRzFvSYqPhCio?usp=sharing" target="_blank" class="btn-drive">
+                    <a href="go.php?to=drive" target="_blank" rel="noopener noreferrer" class="btn-drive">
                         <i class="fa-brands fa-google-drive"></i> Open Drive
                     </a>
                 </div>

@@ -53,7 +53,7 @@ $routines = $routineStmt ? $routineStmt->fetchAll() : [];
                                     <a href="edit_routine.php?id=<?= $r['id'] ?>" class="btn btn-sm btn-warning text-dark me-1" title="Edit">
                                         <i class="fa-solid fa-pen-to-square"></i>
                                     </a>
-                                    <a href="delete_routine.php?id=<?= $r['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this period?')" title="Delete">
+                                    <a href="delete_routine.php?id=<?= (int)$r['id'] ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this period?')" title="Delete">
                                         <i class="fa-solid fa-trash"></i>
                                     </a>
                                 </td>
@@ -92,7 +92,7 @@ $routines = $routineStmt ? $routineStmt->fetchAll() : [];
                                     <a href="edit_routine.php?id=<?= $r['id'] ?>" class="btn btn-warning btn-sm text-dark fw-bold">
                                         <i class="fa-solid fa-pen-to-square me-1"></i>Edit
                                     </a>
-                                    <a href="delete_routine.php?id=<?= $r['id'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Delete this period?')">
+                                    <a href="delete_routine.php?id=<?= (int)$r['id'] ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-danger btn-sm" onclick="return confirm('Delete this period?')">
                                         <i class="fa-solid fa-trash me-1"></i>Delete
                                     </a>
                                 </div>

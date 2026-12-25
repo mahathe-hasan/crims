@@ -2,6 +2,7 @@
 
 require_once("../config/session.php");
 require_once("../config/database.php");
+crims_require_csrf();
 
 if(!isset($_GET['id'])){
     header("Location: index.php");

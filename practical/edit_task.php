@@ -1,13 +1,7 @@
 <?php
 ob_start();
-session_start();
-
-// ডাটাবেজ ইনক্লুড
-$db_path = __DIR__ . '/../config/database.php';
-if (!file_exists($db_path)) {
-    die("Database configuration file missing!");
-}
-require_once($db_path);
+require_once("../config/session.php");
+require_once("../config/database.php");
 
 $message = "";
 $task_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
@@ -26,14 +20,16 @@ try {
         die("Task not found!");
     }
 } catch (PDOException $e) {
-    die("Database Error: " . $e->getMessage());
+    error_log("Edit Task Fetch Error: " . $e->getMessage());
+    die("Unable to load task.");
 }
 
 // ২. ফর্ম সাবমিট হলে ডাটা আপডেট করা
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $task_type   = trim($_POST['task_type']);
-    $title       = trim($_POST['title']);
-    $description = trim($_POST['description']);
+    crims_require_csrf();
+    $task_type   = trim($_POST['task_type'] ?? '');
+    $title       = trim($_POST['title'] ?? '');
+    $description = trim($_POST['description'] ?? '');
 
     if (!empty($title) && !empty($task_type)) {
         try {
@@ -51,7 +47,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([':id' => $task_id]);
             $task = $stmt->fetch(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $message = '<div class="alert alert-danger">Error: ' . htmlspecialchars($e->getMessage()) . '</div>';
+            error_log("Edit Task Update Error: " . $e->getMessage());
+            $message = '<div class="alert alert-danger">টাস্ক আপডেট করা সম্ভব হয়নি। অনুগ্রহ করে আবার চেষ্টা করুন।</div>';
         }
     } else {
         $message = '<div class="alert alert-warning">Task Type এবং Title ঘর পূরণ করা বাধ্যতামূলক!</div>';
@@ -81,6 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <?= $message; ?>
 
                     <form action="" method="POST">
+                        <?= crims_csrf_field() ?>
                         <!-- Task Type -->
                         <div class="mb-3">
                             <label class="form-label fw-bold">Task Type</label>

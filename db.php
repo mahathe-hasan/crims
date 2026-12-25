@@ -1,14 +1,6 @@
 <?php
-$host = "localhost";
-$user = "your_database_username";
-$pass = "your_database_password";
-$db   = "crims_db";
-
-// connection create
-$conn = new mysqli($host, $user, $pass, $db);
-
-// check connection
-if ($conn->connect_error) {
-    die("Database connection failed: " . $conn->connect_error);
+if (basename($_SERVER['PHP_SELF'] ?? '') === 'db.php') {
+    http_response_code(403);
+    exit('Forbidden');
 }
-?>
+require_once __DIR__ . '/config/database.php';

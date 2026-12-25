@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/security.php';
 
 /* ===========================
    Bangladesh Time Zone
@@ -20,10 +21,13 @@ try{
 
     $conn->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
     $conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE,PDO::FETCH_ASSOC);
+    $conn->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
 
 }catch(PDOException $e){
 
-    die("Database Connection Failed : ".$e->getMessage());
+    error_log("CRIMS DB Connection Failed: " . $e->getMessage());
+    http_response_code(503);
+    die("Service temporarily unavailable. Please try again later.");
 
 }
 

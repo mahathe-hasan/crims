@@ -21,7 +21,7 @@
         <div class="d-flex align-items-center gap-3">
             <div class="text-end d-none d-sm-block">
                 <div class="fw-semibold text-dark">
-                    <?php echo isset($_SESSION['admin_name']) ? $_SESSION['admin_name'] : 'Administrator'; ?>
+                    <?php echo htmlspecialchars((string)($_SESSION['admin_name'] ?? 'Administrator'), ENT_QUOTES, 'UTF-8'); ?>
                 </div>
                 <small class="text-muted">Administrator</small>
             </div>

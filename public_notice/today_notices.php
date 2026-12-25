@@ -1,4 +1,8 @@
 <?php
+require_once("../config/security.php");
+crims_validate_request(['GET', 'HEAD'], 8192);
+crims_enforce_rate_limit('public_notice', 120, 60);
+
 if (file_exists("../config/database.php")) {
     require_once("../config/database.php");
 } elseif (file_exists("../database/database.php")) {

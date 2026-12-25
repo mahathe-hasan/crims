@@ -27,7 +27,7 @@ $subjects = $subjectsStmt ? $subjectsStmt->fetchAll() : [];
                         <a href="manage_tasks.php?subject_id=<?= $sub['id'] ?>" class="btn btn-sm btn-outline-primary w-100 mb-1">
                             <i class="fa-solid fa-list-check me-1"></i> Manage Tasks
                         </a>
-                        <a href="delete_subject.php?id=<?= $sub['id'] ?>" class="btn btn-sm text-danger p-0" onclick="return confirm('Delete this subject?')">Delete Subject</a>
+                        <a href="delete_subject.php?id=<?= (int)$sub['id'] ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-sm text-danger p-0" onclick="return confirm('Delete this subject?')">Delete Subject</a>
                     </div>
                 </div>
                 <?php endforeach; ?>

@@ -1,8 +1,11 @@
 <?php
-session_start();
+require_once("../config/security.php");
+crims_validate_request(['GET', 'POST'], 16384);
+crims_enforce_rate_limit('admin_login_view', 60, 60);
+crims_start_session();
 require_once("../config/database.php");
 
-if (isset($_SESSION['admin_id'])) {
+if (isset($_SESSION['admin_id']) && ($_SESSION['auth_role'] ?? '') === 'admin' && crims_verify_admin_in_db($conn)) {
     header("Location: ../admin/dashboard.php");
     exit();
 }
@@ -10,29 +13,46 @@ if (isset($_SESSION['admin_id'])) {
 $error = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $username = trim($_POST['username']);
-    $password = trim($_POST['password']);
+    $botError = crims_check_login_bot('admin_login');
+    $username = trim((string)($_POST['username'] ?? ''));
+    $password = trim((string)($_POST['password'] ?? ''));
 
-    if (empty($username) || empty($password)) {
+    if ($botError !== null) {
+        $error = $botError;
+    } elseif (empty($username) || empty($password)) {
         $error = "Please enter username and password.";
+    } elseif (strlen($username) > 100 || strlen($password) > 255) {
+        $error = "Invalid username or password.";
     } else {
-        $stmt = $conn->prepare("SELECT * FROM admins WHERE username = ?");
-        $stmt->execute([$username]);
-
-        if ($stmt->rowCount() == 1) {
+        $lockSeconds = crims_login_is_locked('admin', $username);
+        if ($lockSeconds > 0) {
+            $mins = (int)ceil($lockSeconds / 60);
+            $error = "Too many failed attempts. Please try again in {$mins} minute(s).";
+        } else {
+            $stmt = $conn->prepare("SELECT id, full_name, password FROM admins WHERE username = ? LIMIT 1");
+            $stmt->execute([$username]);
             $admin = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            if (password_verify($password, $admin['password'])) {
-                $_SESSION['admin_id']   = $admin['id'];
-                $_SESSION['admin_name'] = $admin['full_name'];
+            $isValid = false;
+            if ($admin) {
+                $storedPass = (string)($admin['password'] ?? '');
+                $passInfo = password_get_info($storedPass);
+                if (!empty($passInfo['algo'])) {
+                    $isValid = password_verify($password, $storedPass);
+                } else {
+                    $isValid = hash_equals($storedPass, $password);
+                }
+            }
 
+            if ($isValid) {
+                crims_login_clear_failures('admin', $username);
+                crims_establish_admin_session((int)$admin['id'], (string)$admin['full_name']);
                 header("Location: ../admin/dashboard.php");
                 exit();
             } else {
-                $error = "Incorrect Password.";
+                crims_login_record_failure('admin', $username);
+                $error = "Invalid username or password.";
             }
-        } else {
-            $error = "Username not found.";
         }
     }
 }
@@ -301,6 +321,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <?php endif; ?>
 
             <form method="POST" autocomplete="off">
+                <?= crims_login_bot_fields('admin_login') ?>
                 <!-- Username -->
                 <div class="mb-3">
                     <label class="form-label">Username</label>

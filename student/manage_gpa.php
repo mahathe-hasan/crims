@@ -13,7 +13,8 @@ $msg = '';
 $msg_type = 'success';
 
 // ১. পাসওয়ার্ড রিসেট (আবার Registration নম্বরকে পাসওয়ার্ড বানানো)
-if (isset($_POST['reset_password']) && !empty($_POST['student_id'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_password']) && !empty($_POST['student_id'])) {
+    crims_require_csrf();
     $st_id = (int)$_POST['student_id'];
     $stmt = $conn->prepare("UPDATE students SET password = NULL WHERE id = ?");
     $stmt->execute([$st_id]);
@@ -21,7 +22,8 @@ if (isset($_POST['reset_password']) && !empty($_POST['student_id'])) {
 }
 
 // ২. ম্যানুয়ালি কাস্টম পাসওয়ার্ড সেট করা
-if (isset($_POST['update_password']) && !empty($_POST['student_id'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_password']) && !empty($_POST['student_id'])) {
+    crims_require_csrf();
     $st_id = (int)$_POST['student_id'];
     $new_pass = trim($_POST['new_password']);
     if (!empty($new_pass)) {
@@ -33,7 +35,8 @@ if (isset($_POST['update_password']) && !empty($_POST['student_id'])) {
 }
 
 // ৩. GPA / Referred সেভ বা আপডেট লজিক (Ref 10 বা তার বেশি সাপোর্টসহ)
-if (isset($_POST['save_gpa']) && !empty($_POST['student_id'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_gpa']) && !empty($_POST['student_id'])) {
+    crims_require_csrf();
     $st_id     = (int)$_POST['student_id'];
     $semester  = trim($_POST['semester']);
     $status    = $_POST['status'];
@@ -50,6 +53,7 @@ if (isset($_POST['save_gpa']) && !empty($_POST['student_id'])) {
 
 // ৪. রেজাল্ট ডিলিট লজিক
 if (isset($_GET['delete_id']) && !empty($roll)) {
+    crims_require_csrf();
     $del_id = (int)$_GET['delete_id'];
     $stmt = $conn->prepare("DELETE FROM student_results WHERE id = ?");
     $stmt->execute([$del_id]);
@@ -123,6 +127,7 @@ if (!empty($roll)) {
                         <div class="card bg-secondary bg-opacity-10 border border-secondary rounded-3 p-3 h-100">
                             <h6 class="text-warning fw-bold mb-3"><i class="fa-solid fa-plus-circle me-1"></i> Add / Update Semester GPA</h6>
                             <form method="POST">
+                                <?= crims_csrf_field() ?>
                                 <input type="hidden" name="student_id" value="<?= $student['id'] ?>">
                                 <input type="hidden" name="roll" value="<?= htmlspecialchars($student['roll']) ?>">
 
@@ -170,6 +175,7 @@ if (!empty($roll)) {
                             <p class="small text-light opacity-75 mb-3">Default password is Registration No (<strong><?= htmlspecialchars($student['registration']) ?></strong>).</p>
                             
                             <form method="POST" class="d-flex gap-2 mb-2">
+                                <?= crims_csrf_field() ?>
                                 <input type="hidden" name="student_id" value="<?= $student['id'] ?>">
                                 <input type="hidden" name="roll" value="<?= htmlspecialchars($student['roll']) ?>">
                                 <input type="text" name="new_password" class="form-control bg-secondary text-white border-secondary" placeholder="Set custom password" required>
@@ -177,6 +183,7 @@ if (!empty($roll)) {
                             </form>
 
                             <form method="POST">
+                                <?= crims_csrf_field() ?>
                                 <input type="hidden" name="student_id" value="<?= $student['id'] ?>">
                                 <input type="hidden" name="roll" value="<?= htmlspecialchars($student['roll']) ?>">
                                 <button type="submit" name="reset_password" class="btn btn-sm btn-outline-info w-100" onclick="return confirm('Reset password back to Registration Number?')">
@@ -209,7 +216,7 @@ if (!empty($roll)) {
                                                         <?php endif; ?>
                                                     </td>
                                                     <td class="text-end">
-                                                        <a href="?roll=<?= urlencode($roll) ?>&delete_id=<?= $r['id'] ?>" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="return confirm('Delete this result?')">
+                                                        <a href="?roll=<?= urlencode($roll) ?>&delete_id=<?= (int)$r['id'] ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="return confirm('Delete this result?')">
                                                             <i class="fa-solid fa-trash"></i>
                                                         </a>
                                                     </td>

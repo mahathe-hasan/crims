@@ -107,7 +107,7 @@ $sessions = $stmt->fetchAll();
                                     <a href="view.php?id=<?= $row['id'] ?>" class="btn btn-info btn-sm text-white" title="View"><i class="fa-solid fa-eye"></i></a>
                                     <a href="../attendance/edit.php?id=<?= $row['id'] ?>" class="btn btn-warning btn-sm text-dark" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a>
                                     <a href="pdf.php?id=<?= $row['id'] ?>" class="btn btn-danger btn-sm" title="PDF"><i class="fa-solid fa-file-pdf"></i></a>
-                                    <a href="delete.php?id=<?= $row['id'] ?>" class="btn btn-dark btn-sm" onclick="return confirm('Delete this attendance?')" title="Delete"><i class="fa-solid fa-trash me-1"></i>Delete</a>
+                                    <a href="delete.php?id=<?= (int)$row['id'] ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-dark btn-sm" onclick="return confirm('Delete this attendance?')" title="Delete"><i class="fa-solid fa-trash me-1"></i>Delete</a>
                                 </div>
                             </td>
                         </tr>
@@ -148,7 +148,7 @@ $sessions = $stmt->fetchAll();
                                 <a href="view.php?id=<?= $row['id'] ?>" class="btn btn-info btn-sm text-white"><i class="fa-solid fa-eye me-1"></i>View</a>
                                 <a href="../attendance/edit.php?id=<?= $row['id'] ?>" class="btn btn-warning btn-sm text-dark fw-bold"><i class="fa-solid fa-pen-to-square me-1"></i>Edit</a>
                                 <a href="pdf.php?id=<?= $row['id'] ?>" class="btn btn-danger btn-sm"><i class="fa-solid fa-file-pdf me-1"></i>PDF</a>
-                                <a href="delete.php?id=<?= $row['id'] ?>" class="btn btn-dark btn-sm text-white border border-light" onclick="return confirm('Delete this attendance?')"><i class="fa-solid fa-trash me-1"></i>Delete</a>
+                                <a href="delete.php?id=<?= (int)$row['id'] ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-dark btn-sm text-white border border-light" onclick="return confirm('Delete this attendance?')"><i class="fa-solid fa-trash me-1"></i>Delete</a>
                             </div>
                         </div>
                     </div>

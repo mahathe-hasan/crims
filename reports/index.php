@@ -103,7 +103,7 @@ $reports = $stmt->fetchAll();
 <a href="view.php?id=<?= $row['id']; ?>" class="btn btn-info btn-sm text-white px-2"><i class="fa-solid fa-eye"></i> View</a>
 <a href="../attendance/edit.php?id=<?= $row['id']; ?>" class="btn btn-warning btn-sm px-2 text-dark"><i class="fa-solid fa-pen-to-square"></i> Edit</a>
 <a href="../attendance/pdf.php?id=<?= $row['id']; ?>" class="btn btn-danger btn-sm px-2"><i class="fa-solid fa-file-pdf"></i> PDF</a>
-<a href="../attendance/delete.php?id=<?= $row['id']; ?>" class="btn btn-danger btn-sm px-2" onclick="return confirm('Are you sure you want to delete this report?');"><i class="fa-solid fa-trash"></i> Delete</a>
+<a href="../attendance/delete.php?id=<?= (int)$row['id']; ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-danger btn-sm px-2" onclick="return confirm('Are you sure you want to delete this report?');"><i class="fa-solid fa-trash"></i> Delete</a>
 </div>
 </td>
 </tr>
@@ -146,7 +146,7 @@ $reports = $stmt->fetchAll();
                 <a href="../attendance/pdf.php?id=<?= $row['id']; ?>" class="btn btn-danger btn-sm w-100"><i class="fa-solid fa-file-pdf me-1"></i> PDF</a>
             </div>
             <div class="col-6">
-                <a href="../attendance/delete.php?id=<?= $row['id']; ?>" class="btn btn-danger btn-sm w-100" onclick="return confirm('Are you sure?');"><i class="fa-solid fa-trash me-1"></i> Delete</a>
+                <a href="../attendance/delete.php?id=<?= (int)$row['id']; ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-danger btn-sm w-100" onclick="return confirm('Are you sure?');"><i class="fa-solid fa-trash me-1"></i> Delete</a>
             </div>
         </div>
     </div>

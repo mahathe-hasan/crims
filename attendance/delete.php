@@ -2,6 +2,7 @@
 
 require_once("../config/session.php");
 require_once("../config/database.php");
+crims_require_csrf();
 
 if (!isset($_GET['id'])) {
     header("Location: history.php");
@@ -37,5 +38,6 @@ try {
 
     $conn->rollBack();
 
-    die("Delete Failed: " . $e->getMessage());
+    error_log("Attendance Delete Failed: " . $e->getMessage());
+    die("Delete Failed. Please try again.");
 }

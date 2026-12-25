@@ -1,6 +1,8 @@
 <?php
 require_once("../config/session.php");
 require_once("../config/database.php");
+crims_require_csrf();
+crims_enforce_rate_limit('send_zero_email', 3, 600);
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
@@ -11,8 +13,25 @@ require_once("../library/phpmailer/src/SMTP.php");
 
 date_default_timezone_set("Asia/Dhaka");
 
-$start_date = $_GET['start_date'] ?? '';
-$end_date   = $_GET['end_date'] ?? '';
+$start_date = trim($_GET['start_date'] ?? '');
+$end_date   = trim($_GET['end_date'] ?? '');
+if ($start_date !== '' && !crims_validate_date($start_date)) { $start_date = ''; }
+if ($end_date !== '' && !crims_validate_date($end_date)) { $end_date = ''; }
+
+$smtpHost = getenv('CRIMS_SMTP_HOST') ?: 'smtp.gmail.com';
+$smtpUser = getenv('CRIMS_SMTP_USER') ?: '';
+$smtpPass = getenv('CRIMS_SMTP_PASS') ?: '';
+$smtpPort = (int)(getenv('CRIMS_SMTP_PORT') ?: 587);
+$mailSecretFile = __DIR__ . '/../config/mail_secret.php';
+if (($smtpUser === '' || $smtpPass === '') && file_exists($mailSecretFile)) {
+    $mailCfg = require $mailSecretFile;
+    if (is_array($mailCfg)) {
+        $smtpHost = $mailCfg['host'] ?? $smtpHost;
+        $smtpUser = $mailCfg['username'] ?? $smtpUser;
+        $smtpPass = $mailCfg['password'] ?? $smtpPass;
+        $smtpPort = (int)($mailCfg['port'] ?? $smtpPort);
+    }
+}
 
 // ইংরেজি সংখ্যাকে বাংলায় রূপান্তর করার ফাংশন
 function convertToBanglaNumber($number) {
@@ -56,16 +75,19 @@ foreach ($zero_students as $student) {
     $mail = new PHPMailer(true);
 
     try {
+        if ($smtpUser === '' || $smtpPass === '') {
+            throw new Exception('SMTP credentials not configured');
+        }
         $mail->isSMTP();
-        $mail->Host       = 'smtp.gmail.com';
+        $mail->Host       = $smtpHost;
         $mail->SMTPAuth   = true;
-        $mail->Username   = 'crims.dgpi@gmail.com'; 
-        $mail->Password   = 'zqvvbbmidurkcree'; 
+        $mail->Username   = $smtpUser;
+        $mail->Password   = $smtpPass;
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-        $mail->Port       = 587;
+        $mail->Port       = $smtpPort;
         $mail->CharSet    = 'UTF-8';
 
-        $mail->setFrom('crims.dgpi@gmail.com', 'CRIMS Authority - DGPI');
+        $mail->setFrom($smtpUser, 'CRIMS Authority - DGPI');
         $mail->addAddress($to, $name);
 
         $mail->Subject = "Important Notice: Notice Regarding Class Absence and Attendance Confirmation (CRIMS - DGPI)";
@@ -98,6 +120,6 @@ foreach ($zero_students as $student) {
     }
 }
 
-header("Location: student_history.php?zero_attendance=1&start_date=$start_date&end_date=$end_date&email_sent=1&success=$success_count");
+header("Location: student_history.php?zero_attendance=1&start_date=" . urlencode($start_date) . "&end_date=" . urlencode($end_date) . "&email_sent=1&success=" . (int)$success_count);
 exit;
 ?>

@@ -8,8 +8,10 @@ require_once("../library/fpdf/fpdf.php");
 date_default_timezone_set("Asia/Dhaka");
 
 // ডেট রেঞ্জ প্যারামিটার গ্রহণ
-$start_date = $_GET['start_date'] ?? '';
-$end_date   = $_GET['end_date'] ?? '';
+$start_date = trim($_GET['start_date'] ?? '');
+$end_date   = trim($_GET['end_date'] ?? '');
+if ($start_date !== '' && !crims_validate_date($start_date)) { $start_date = ''; }
+if ($end_date !== '' && !crims_validate_date($end_date)) { $end_date = ''; }
 
 // নিখুঁত কুয়েরি: নির্দিষ্ট তারিখের মধ্যে যারা একবারও Present হয়নি
 $sql = "

@@ -1,6 +1,16 @@
 <?php
 // ১. যেকোনো লুকানো স্পেস বা BOM ক্যারেক্টার মুছে ফেলা
 ob_start();
+require_once(__DIR__ . '/../config/security.php');
+crims_validate_request(['GET'], 8192, true);
+if (crims_is_suspicious_bot()) {
+    ob_end_clean();
+    http_response_code(403);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['tabs' => '', 'contents' => '', 'error' => 'Forbidden']);
+    exit();
+}
+crims_enforce_rate_limit('public_get_tasks', 45, 60, true);
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -93,9 +103,11 @@ try {
     ]);
 
 } catch (PDOException $e) {
+    error_log("get_tasks error: " . $e->getMessage());
     ob_end_clean();
+    http_response_code(500);
     echo json_encode([
-        'tabs' => '<p class="text-danger text-center py-3">Query Error: ' . htmlspecialchars($e->getMessage()) . '</p>',
+        'tabs' => '<p class="text-danger text-center py-3">ডাটা লোড করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।</p>',
         'contents' => ''
     ]);
 }

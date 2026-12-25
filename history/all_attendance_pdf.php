@@ -9,6 +9,8 @@ date_default_timezone_set("Asia/Dhaka");
 
 $start_date = trim($_GET['start_date'] ?? '');
 $end_date   = trim($_GET['end_date'] ?? '');
+if ($start_date !== '' && !crims_validate_date($start_date)) { $start_date = ''; }
+if ($end_date !== '' && !crims_validate_date($end_date)) { $end_date = ''; }
 
 $join_condition = "s.id = ad.student_id";
 $params = [];

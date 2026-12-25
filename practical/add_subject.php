@@ -3,6 +3,7 @@ require_once("../config/session.php");
 require_once("../config/database.php");
 
 if($_SERVER['REQUEST_METHOD'] == 'POST'){
+    crims_require_csrf();
     $subject_code = trim($_POST['subject_code']);
     $subject_name = trim($_POST['subject_name']);
 
@@ -27,6 +28,7 @@ include("../includes/navbar.php");
             </div>
             <div class="card-body p-4">
                 <form method="POST">
+                    <?= crims_csrf_field() ?>
                     <div class="mb-3">
                         <label class="form-label fw-bold" style="color: #f8fafc !important;">Subject Code</label>
                         <input type="text" name="subject_code" class="form-control" placeholder="e.g. 28532" required style="background-color: #0f172a !important; color: #f8fafc !important; border-color: rgba(255, 255, 255, 0.15) !important;">

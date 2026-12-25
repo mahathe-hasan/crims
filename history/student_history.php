@@ -16,8 +16,10 @@ $roll = trim($_GET['roll'] ?? '');
 $show_zero_attendance = isset($_GET['zero_attendance']) && empty($roll);
 
 // শুধুমাত্র জিরো অ্যাটেন্ডেন্সের জন্য ডেট ফিল্টার
-$start_date = $_GET['start_date'] ?? '';
-$end_date   = $_GET['end_date'] ?? '';
+$start_date = trim($_GET['start_date'] ?? '');
+$end_date   = trim($_GET['end_date'] ?? '');
+if ($start_date !== '' && !crims_validate_date($start_date)) { $start_date = ''; }
+if ($end_date !== '' && !crims_validate_date($end_date)) { $end_date = ''; }
 $zero_attendance_students = [];
 
 if (!empty($roll)) {
@@ -299,7 +301,7 @@ if (!empty($roll)) {
                     <a href="zero_attendance_pdf.php?zero_attendance=1&start_date=<?= urlencode($start_date) ?>&end_date=<?= urlencode($end_date) ?>" target="_blank" class="btn btn-sm btn-light text-danger fw-bold rounded-pill px-3">
                         <i class="fa-solid fa-file-pdf me-1"></i> PDF
                     </a>
-                    <a href="send_zero_email.php?start_date=<?= urlencode($start_date) ?>&end_date=<?= urlencode($end_date) ?>" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-3" onclick="return confirm('Send warning email to all?');">
+                    <a href="send_zero_email.php?start_date=<?= urlencode($start_date) ?>&end_date=<?= urlencode($end_date) ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-3" onclick="return confirm('Send warning email to all?');">
                         <i class="fa-solid fa-envelope me-1"></i> Email All
                     </a>
                 </div>

@@ -61,11 +61,11 @@ if (isset($_GET['semester'])) {
 
                 <div class="col-md-4 mb-3">
                     <label>Date</label>
-                    <input type="date" name="class_date" class="form-control" value="<?= $_GET['class_date'] ?? date('Y-m-d') ?>" readonly>
+                    <input type="date" name="class_date" class="form-control" value="<?= htmlspecialchars($_GET['class_date'] ?? date('Y-m-d')) ?>" readonly>
                 </div>
                 <div class="col-md-4 mb-3">
                     <label>Time</label>
-                    <input type="time" name="class_time" class="form-control" value="<?= $_GET['class_time'] ?? date('H:i') ?>">
+                    <input type="time" name="class_time" class="form-control" value="<?= htmlspecialchars($_GET['class_time'] ?? date('H:i')) ?>">
                 </div>
 
                 <!-- Course Name with Auto-fill Datalist -->
@@ -116,6 +116,7 @@ if (isset($_GET['semester'])) {
         <?php if(count($students) > 0): ?>
         <hr>
         <form action="save.php" method="POST">
+            <?= crims_csrf_field() ?>
             <?php foreach(['department','semester','section','shift','course_name','course_code','teacher_name','class_date','class_time'] as $key): ?>
                 <input type="hidden" name="<?= $key ?>" value="<?= htmlspecialchars($_GET[$key] ?? (($key=='class_date')?date('Y-m-d'):(($key=='class_time')?date('H:i'):(($key=='department')?'Computer Science and Technology':'')))); ?>">
             <?php endforeach; ?>
@@ -132,8 +133,8 @@ if (isset($_GET['semester'])) {
                     <tbody>
                         <?php foreach($students as $s): ?>
                         <tr>
-                            <td class="fw-bold"><?= $s['roll']; ?></td>
-                            <td><?= $s['full_name']; ?></td>
+                            <td class="fw-bold"><?= htmlspecialchars($s['roll']); ?></td>
+                            <td><?= htmlspecialchars($s['full_name']); ?></td>
                             <td class="text-center">
                                 <input type="hidden" name="present[]" id="input_<?= $s['id']; ?>" value="">
                                 <button type="button" id="btn_<?= $s['id']; ?>" class="btn btn-sm btn-danger px-3 w-100" onclick="toggleAtt(<?= $s['id']; ?>)">Absent</button>

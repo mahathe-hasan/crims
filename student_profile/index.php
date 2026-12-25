@@ -1,8 +1,11 @@
 <?php
-session_start();
+require_once("../config/security.php");
+crims_validate_request(['GET', 'POST'], 32768);
+crims_enforce_rate_limit('student_portal', 120, 60);
+crims_start_session();
 require_once("../config/database.php");
 
-if (!isset($_SESSION['student_portal_id'])) {
+if (!isset($_SESSION['student_portal_id']) || ($_SESSION['auth_role'] ?? '') !== 'student' || isset($_SESSION['admin_id'])) {
     header("Location: login.php");
     exit;
 }
@@ -24,15 +27,22 @@ if (!$student) {
 
 // ২. পাসওয়ার্ড পরিবর্তন লজিক
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['change_my_password'])) {
-    $current_pass = trim($_POST['current_password'] ?? '');
-    $new_pass     = trim($_POST['new_password'] ?? '');
-    $confirm_pass = trim($_POST['confirm_password'] ?? '');
+    crims_require_csrf();
+    $current_pass = trim((string)($_POST['current_password'] ?? ''));
+    $new_pass     = trim((string)($_POST['new_password'] ?? ''));
+    $confirm_pass = trim((string)($_POST['confirm_password'] ?? ''));
 
     $current_valid = false;
     if (!empty($student['password'])) {
-        $current_valid = password_verify($current_pass, $student['password']);
+        $storedPass = (string)$student['password'];
+        $passInfo = password_get_info($storedPass);
+        if (!empty($passInfo['algo'])) {
+            $current_valid = password_verify($current_pass, $storedPass);
+        } else {
+            $current_valid = hash_equals($storedPass, $current_pass);
+        }
     } else {
-        $current_valid = ($current_pass === trim($student['registration']));
+        $current_valid = hash_equals(trim((string)$student['registration']), $current_pass);
     }
 
     if (!$current_valid) {
@@ -84,9 +94,15 @@ $overall_att_percent = ($total_all_classes > 0) ? round(($total_all_present / $t
 $ring_color = $overall_att_percent >= 75 ? '#10b981' : ($overall_att_percent >= 60 ? '#f59e0b' : '#ef4444');
 
 // ৪. সেমিস্টার রেজাল্ট ও BTEB ডিপ্লোমা ইঞ্জিনিয়ারিং নিয়মে Overall CGPA হিসাব
-$stmt_res = $conn->prepare("SELECT * FROM student_results WHERE student_id = ? ORDER BY semester ASC");
-$stmt_res->execute([$student_id]);
-$results = $stmt_res->fetchAll(PDO::FETCH_ASSOC);
+$results = [];
+try {
+    $stmt_res = $conn->prepare("SELECT * FROM student_results WHERE student_id = ? ORDER BY semester ASC");
+    $stmt_res->execute([$student_id]);
+    $results = $stmt_res->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    error_log("Student results query skipped: " . $e->getMessage());
+    $results = [];
+}
 
 $bteb_weights = [
     '1st' => 5,
@@ -621,6 +637,7 @@ $photoPath = (!empty($photoName) && file_exists("../uploads/" . $photoName))
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form method="POST">
+                <?= crims_csrf_field() ?>
                 <div class="modal-body px-4 py-3">
                     <div class="mb-3">
                         <label class="form-label small text-secondary fw-semibold">Current Password</label>

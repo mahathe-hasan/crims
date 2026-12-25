@@ -8,8 +8,9 @@ if(!isset($_GET['id'])){
     exit();
 }
 
+$id = (int)$_GET['id'];
 $stmt = $conn->prepare("SELECT * FROM notices WHERE id=?");
-$stmt->execute([$_GET['id']]);
+$stmt->execute([$id]);
 
 $notice = $stmt->fetch();
 
@@ -38,6 +39,7 @@ include("../includes/navbar.php");
     <div class="card-body">
 
         <form action="update.php" method="POST">
+            <?= crims_csrf_field() ?>
 
             <input type="hidden"
                    name="id"

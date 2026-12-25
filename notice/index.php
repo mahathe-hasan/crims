@@ -150,7 +150,7 @@ function getAdminBadgeClass($catName) {
                                     <a href="edit.php?id=<?= $row['id'] ?>" class="btn btn-sm btn-warning text-dark fw-bold" title="Edit">
                                         <i class="fa-solid fa-pen-to-square"></i> Edit
                                     </a>
-                                    <a href="delete.php?id=<?= $row['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this notice?')" title="Delete">
+                                    <a href="delete.php?id=<?= (int)$row['id'] ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this notice?')" title="Delete">
                                         <i class="fa-solid fa-trash"></i> Delete
                                     </a>
                                 </div>
@@ -186,7 +186,7 @@ function getAdminBadgeClass($catName) {
                                 <a href="edit.php?id=<?= $row['id'] ?>" class="btn btn-warning btn-sm text-dark fw-bold">
                                     <i class="fa-solid fa-pen-to-square me-1"></i>Edit
                                 </a>
-                                <a href="delete.php?id=<?= $row['id'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Delete this notice?')">
+                                <a href="delete.php?id=<?= (int)$row['id'] ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-danger btn-sm" onclick="return confirm('Delete this notice?')">
                                     <i class="fa-solid fa-trash me-1"></i>Delete
                                 </a>
                             </div>

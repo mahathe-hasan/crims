@@ -1,8 +1,4 @@
 <?php
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
-
 require_once("../config/session.php");
 require_once("../config/database.php");
 
@@ -12,6 +8,8 @@ include("../includes/navbar.php");
 
 $start_date = trim($_GET['start_date'] ?? '');
 $end_date   = trim($_GET['end_date'] ?? '');
+if ($start_date !== '' && !crims_validate_date($start_date)) { $start_date = ''; }
+if ($end_date !== '' && !crims_validate_date($end_date)) { $end_date = ''; }
 $students_report = [];
 $error_msg = '';
 
@@ -43,7 +41,8 @@ try {
     $students_report = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 } catch (PDOException $e) {
-    $error_msg = "Database Error: " . $e->getMessage();
+    error_log("All Attendance Report Error: " . $e->getMessage());
+    $error_msg = "Unable to load attendance report right now. Please try again.";
 }
 ?>
 

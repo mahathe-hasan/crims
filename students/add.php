@@ -2,7 +2,8 @@
 require_once("../config/session.php");
 require_once("../config/database.php");
 
-if(isset($_POST['submit'])) {
+if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
+    crims_require_csrf();
     $roll = $_POST['roll'];
     $full_name = $_POST['full_name'];
     $registration = $_POST['registration'];
@@ -20,56 +21,63 @@ if(isset($_POST['submit'])) {
 
     $photo_name = ""; 
 
-    if(isset($_FILES['photo']) && $_FILES['photo']['error'] === 0) {
+    if(isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK && ($_FILES['photo']['size'] ?? 0) <= 5242880) {
         $fileTmpPath = $_FILES['photo']['tmp_name'];
         $fileName = $_FILES['photo']['name'];
         $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
         $allowedExtensions = ['jpg', 'jpeg', 'png'];
+        $imgInfo = @getimagesize($fileTmpPath);
+        $allowedMimes = ['image/jpeg', 'image/png'];
 
-        if(in_array($fileExtension, $allowedExtensions)) {
-            $photo_name = md5(time() . $fileName) . '.' . $fileExtension;
+        if(in_array($fileExtension, $allowedExtensions, true) && $imgInfo !== false && in_array($imgInfo['mime'] ?? '', $allowedMimes, true)) {
+            $safeExt = ($imgInfo['mime'] === 'image/png') ? 'png' : 'jpg';
+            $photo_name = bin2hex(random_bytes(16)) . '.' . $safeExt;
             $dest_path = '../uploads/' . $photo_name;
 
-            list($origWidth, $origHeight) = getimagesize($fileTmpPath);
+            list($origWidth, $origHeight) = $imgInfo;
 
-            if($fileExtension == 'png') {
-                $sourceImage = imagecreatefrompng($fileTmpPath);
+            if($safeExt === 'png') {
+                $sourceImage = @imagecreatefrompng($fileTmpPath);
             } else {
-                $sourceImage = imagecreatefromjpeg($fileTmpPath);
+                $sourceImage = @imagecreatefromjpeg($fileTmpPath);
             }
 
-            $targetWidth = 300;
-            $targetHeight = 300;
-            $targetImage = imagecreatetruecolor($targetWidth, $targetHeight);
+            if ($sourceImage !== false) {
+                $targetWidth = 300;
+                $targetHeight = 300;
+                $targetImage = imagecreatetruecolor($targetWidth, $targetHeight);
 
-            if($fileExtension == 'png') {
-                imagealphablending($targetImage, false);
-                imagesavealpha($targetImage, true);
-            }
+                if($safeExt === 'png') {
+                    imagealphablending($targetImage, false);
+                    imagesavealpha($targetImage, true);
+                }
 
-            if ($origWidth > $origHeight) {
-                $srcX = ($origWidth - $origHeight) / 2;
-                $srcY = 0;
-                $srcWidth = $origHeight;
-                $srcHeight = $origHeight;
+                if ($origWidth > $origHeight) {
+                    $srcX = ($origWidth - $origHeight) / 2;
+                    $srcY = 0;
+                    $srcWidth = $origHeight;
+                    $srcHeight = $origHeight;
+                } else {
+                    $srcX = 0;
+                    $srcY = ($origHeight - $origWidth) * 0.15; 
+                    if ($srcY < 0) $srcY = 0;
+                    $srcWidth = $origWidth;
+                    $srcHeight = $origWidth;
+                }
+
+                imagecopyresampled($targetImage, $sourceImage, 0, 0, $srcX, $srcY, $targetWidth, $targetHeight, $srcWidth, $srcHeight);
+
+                if($safeExt === 'png') {
+                    imagepng($targetImage, $dest_path, 6);
+                } else {
+                    imagejpeg($targetImage, $dest_path, 90);
+                }
+
+                imagedestroy($sourceImage);
+                imagedestroy($targetImage);
             } else {
-                $srcX = 0;
-                $srcY = ($origHeight - $origWidth) * 0.15; 
-                if ($srcY < 0) $srcY = 0;
-                $srcWidth = $origWidth;
-                $srcHeight = $origWidth;
+                $photo_name = "";
             }
-
-            imagecopyresampled($targetImage, $sourceImage, 0, 0, $srcX, $srcY, $targetWidth, $targetHeight, $srcWidth, $srcHeight);
-
-            if($fileExtension == 'png') {
-                imagepng($targetImage, $dest_path, 6);
-            } else {
-                imagejpeg($targetImage, $dest_path, 90);
-            }
-
-            imagedestroy($sourceImage);
-            imagedestroy($targetImage);
         }
     }
 
@@ -95,6 +103,7 @@ include("../includes/navbar.php");
         </div>
         <div class="card-body p-3 p-md-4">
             <form action="" method="POST" enctype="multipart/form-data">
+                <?= crims_csrf_field() ?>
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label class="form-label fw-bold">Roll</label>

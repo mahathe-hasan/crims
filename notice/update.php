@@ -3,9 +3,9 @@
 require_once("../config/session.php");
 require_once("../config/database.php");
 
-if(isset($_POST['id'])){
-
-    $id = $_POST['id'];
+if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])){
+    crims_require_csrf();
+    $id = (int)$_POST['id'];
     $title = trim($_POST['title']);
     $category = trim($_POST['category']);
     $notice_date = $_POST['notice_date'];

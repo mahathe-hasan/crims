@@ -7,6 +7,7 @@ if ($_SERVER['REQUEST_METHOD'] != 'POST') {
     header("Location: index.php");
     exit();
 }
+crims_require_csrf();
 
 /* ========= Attendance Session ========= */
 
@@ -132,7 +133,8 @@ try {
     // Error হলে সব Rollback হবে
     $conn->rollBack();
 
-    die("Attendance Save Failed : " . $e->getMessage());
+    error_log("Attendance Save Failed: " . $e->getMessage());
+    die("Attendance Save Failed. Please try again.");
 }
 
 ?>

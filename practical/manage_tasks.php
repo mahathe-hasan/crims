@@ -15,6 +15,7 @@ if(!$subject){
 
 // --- ১. Add Task Logic ---
 if($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['action'] == 'add_task'){
+    crims_require_csrf();
     $task_type   = $_POST['task_type'];
     $title       = trim($_POST['title']);
     $description = trim($_POST['description']);
@@ -29,6 +30,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['ac
 
 // --- ২. Edit Task Logic ---
 if($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['action'] == 'edit_task'){
+    crims_require_csrf();
     $task_id     = (int)$_POST['task_id'];
     $task_type   = $_POST['task_type'];
     $title       = trim($_POST['title']);
@@ -66,6 +68,7 @@ include("../includes/navbar.php");
             </div>
             <div class="card-body">
                 <form method="POST">
+                    <?= crims_csrf_field() ?>
                     <input type="hidden" name="action" value="add_task">
                     <div class="mb-3">
                         <label class="form-label fw-bold">Select Task Type</label>
@@ -111,7 +114,7 @@ include("../includes/navbar.php");
                                 <tr>
                                     <td>
                                         <span class="badge <?= $t['task_type'] == 'Job' ? 'bg-primary' : 'bg-info text-dark' ?>">
-                                            <?= $t['task_type'] ?>
+                                            <?= htmlspecialchars($t['task_type']) ?>
                                         </span>
                                     </td>
                                     <td><?= htmlspecialchars($t['title']) ?></td>
@@ -125,7 +128,7 @@ include("../includes/navbar.php");
                                         </button>
 
                                         <!-- Delete Button -->
-                                        <a href="delete_task.php?id=<?= $t['id'] ?>&subject_id=<?= $subject_id ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this task?')">
+                                        <a href="delete_task.php?id=<?= (int)$t['id'] ?>&subject_id=<?= (int)$subject_id ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this task?')">
                                             <i class="fa-solid fa-trash"></i>
                                         </a>
                                     </td>
@@ -151,6 +154,7 @@ include("../includes/navbar.php");
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form method="POST">
+                <?= crims_csrf_field() ?>
                 <div class="modal-body">
                     <input type="hidden" name="action" value="edit_task">
                     <input type="hidden" name="task_id" id="edit_task_id">
