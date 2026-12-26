@@ -12,7 +12,9 @@ $subjects = $subjectsStmt ? $subjectsStmt->fetchAll() : [];
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h3 class="fw-bold"><i class="fa-solid fa-book-bookmark text-primary me-2"></i> Practical Job & Sessional Management</h3>
+    <?php if (crims_admin_can('practical_manage')): ?>
     <a href="add_subject.php" class="btn btn-success btn-sm"><i class="fa-solid fa-plus me-1"></i> Add New Subject</a>
+    <?php endif; ?>
 </div>
 
 <div class="card border-0 shadow-sm mb-4" style="border-radius:15px; background-color: #1e293b !important; color: #f8fafc !important;">
@@ -27,7 +29,9 @@ $subjects = $subjectsStmt ? $subjectsStmt->fetchAll() : [];
                         <a href="manage_tasks.php?subject_id=<?= $sub['id'] ?>" class="btn btn-sm btn-outline-primary w-100 mb-1">
                             <i class="fa-solid fa-list-check me-1"></i> Manage Tasks
                         </a>
+                        <?php if (crims_admin_can('practical_delete')): ?>
                         <a href="delete_subject.php?id=<?= (int)$sub['id'] ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-sm text-danger p-0" onclick="return confirm('Delete this subject?')">Delete Subject</a>
+                        <?php endif; ?>
                     </div>
                 </div>
                 <?php endforeach; ?>

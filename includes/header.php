@@ -8,6 +8,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>CRIMS | Dhaka Government Polytechnic Institute</title>
+    <link rel="icon" type="image/png" href="../assets/images/dgpi_logo.png">
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#101C2C">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="../assets/images/pwa-192.png">
+    <script src="../assets/js/pwa.js" defer></script>
 
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -25,7 +32,7 @@
         rel="stylesheet">
 
     <!-- Admin CSS -->
-    <link rel="stylesheet" href="../assets/css/admin.css">
+    <link rel="stylesheet" href="../assets/css/admin.css?v=4">
 
     <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css" rel="stylesheet">
 

@@ -95,14 +95,6 @@ if (!function_exists('crims_start_session')) {
             session_regenerate_id(true);
         }
         $_SESSION['_last_activity'] = time();
-
-        // Bind session lightly to User-Agent hash to mitigate session hijacking
-        $uaHash = hash('sha256', $_SERVER['HTTP_USER_AGENT'] ?? 'unknown');
-        if (isset($_SESSION['_ua_hash']) && !hash_equals($_SESSION['_ua_hash'], $uaHash)) {
-            $_SESSION = [];
-            session_regenerate_id(true);
-        }
-        $_SESSION['_ua_hash'] = $uaHash;
     }
 }
 
@@ -488,8 +480,8 @@ if (!function_exists('crims_login_clear_failures')) {
 if (!function_exists('crims_establish_admin_session')) {
     function crims_establish_admin_session(int $adminId, string $adminName): void {
         crims_start_session();
-        // Prevent session fixation & isolate from any student session
-        unset($_SESSION['student_portal_id'], $_SESSION['student_id']);
+        // Prevent session fixation & isolate from student/teacher sessions
+        unset($_SESSION['student_portal_id'], $_SESSION['student_id'], $_SESSION['teacher_id'], $_SESSION['teacher_name'], $_SESSION['teacher_access_type']);
         session_regenerate_id(true);
         $_SESSION['admin_id'] = $adminId;
         $_SESSION['admin_name'] = $adminName;
@@ -502,11 +494,26 @@ if (!function_exists('crims_establish_admin_session')) {
 if (!function_exists('crims_establish_student_session')) {
     function crims_establish_student_session(int $studentId): void {
         crims_start_session();
-        // Prevent session fixation & strictly isolate from admin privileges
-        unset($_SESSION['admin_id'], $_SESSION['admin_name']);
+        // Prevent session fixation & strictly isolate from admin/teacher privileges
+        unset($_SESSION['admin_id'], $_SESSION['admin_name'], $_SESSION['teacher_id'], $_SESSION['teacher_name'], $_SESSION['teacher_access_type']);
         session_regenerate_id(true);
         $_SESSION['student_portal_id'] = $studentId;
         $_SESSION['auth_role'] = 'student';
+        $_SESSION['_csrf_token'] = bin2hex(random_bytes(32));
+        $_SESSION['_last_activity'] = time();
+    }
+}
+
+if (!function_exists('crims_establish_teacher_session')) {
+    function crims_establish_teacher_session(int $teacherId, string $teacherName, string $accessType): void {
+        crims_start_session();
+        // Prevent session fixation & strictly isolate from admin/student sessions
+        unset($_SESSION['admin_id'], $_SESSION['admin_name'], $_SESSION['student_portal_id'], $_SESSION['student_id']);
+        session_regenerate_id(true);
+        $_SESSION['teacher_id'] = $teacherId;
+        $_SESSION['teacher_name'] = $teacherName;
+        $_SESSION['teacher_access_type'] = $accessType;
+        $_SESSION['auth_role'] = 'teacher';
         $_SESSION['_csrf_token'] = bin2hex(random_bytes(32));
         $_SESSION['_last_activity'] = time();
     }
@@ -552,12 +559,13 @@ if (!function_exists('crims_require_admin')) {
         crims_send_security_headers();
         crims_start_session();
 
-        // Never allow student sessions or missing role to pass
+        // Never allow student/teacher sessions or missing role to pass
         $isAdminSession = isset($_SESSION['admin_id'])
             && is_numeric($_SESSION['admin_id'])
             && (int)$_SESSION['admin_id'] > 0
             && ($_SESSION['auth_role'] ?? '') === 'admin'
-            && !isset($_SESSION['student_portal_id']);
+            && !isset($_SESSION['student_portal_id'])
+            && !isset($_SESSION['teacher_id']);
 
         if (!$isAdminSession) {
             crims_log_security('unauthorized_admin_access');
@@ -595,6 +603,16 @@ if (!function_exists('crims_validate_date')) {
         }
         $parts = explode('-', $date);
         return checkdate((int)$parts[1], (int)$parts[2], (int)$parts[0]);
+    }
+}
+
+if (!function_exists('crims_format_semester')) {
+    function crims_format_semester(?string $sem): string {
+        $sem = trim((string)$sem);
+        if ($sem === '') {
+            return 'N/A';
+        }
+        return (stripos($sem, 'semester') !== false) ? $sem : ($sem . ' Semester');
     }
 }
 

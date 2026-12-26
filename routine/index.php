@@ -13,7 +13,9 @@ $routines = $routineStmt ? $routineStmt->fetchAll() : [];
 <div class="container-fluid px-2 px-md-4 py-3 text-white">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h3 class="fw-bold mb-0"><i class="fa-solid fa-calendar-days text-primary me-2"></i> Class Routine Management</h3>
+        <?php if (crims_admin_can('routine_manage')): ?>
         <a href="add_routine.php" class="btn btn-primary btn-sm fw-semibold shadow-sm"><i class="fa-solid fa-plus me-1"></i> Add Routine Slot</a>
+        <?php endif; ?>
     </div>
 
     <div class="card border-0 shadow-lg rounded-4 overflow-hidden" style="background-color: #1e293b !important; color: #f8fafc !important;">
@@ -50,12 +52,16 @@ $routines = $routineStmt ? $routineStmt->fetchAll() : [];
                                 <td style="color: #f8fafc !important; border-color: rgba(255, 255, 255, 0.15) !important; background-color: transparent !important;"><?= htmlspecialchars($r['room_no']) ?></td>
                                 <td style="border-color: rgba(255, 255, 255, 0.15) !important; background-color: transparent !important;"><span class="badge bg-info text-dark"><?= (int)$r['period_span'] ?> Period(s)</span></td>
                                 <td style="border-color: rgba(255, 255, 255, 0.15) !important; background-color: transparent !important;">
+                                    <?php if (crims_admin_can('routine_manage')): ?>
                                     <a href="edit_routine.php?id=<?= $r['id'] ?>" class="btn btn-sm btn-warning text-dark me-1" title="Edit">
                                         <i class="fa-solid fa-pen-to-square"></i>
                                     </a>
+                                    <?php endif; ?>
+                                    <?php if (crims_admin_can('routine_delete')): ?>
                                     <a href="delete_routine.php?id=<?= (int)$r['id'] ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this period?')" title="Delete">
                                         <i class="fa-solid fa-trash"></i>
                                     </a>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                             <?php endforeach; ?>
@@ -89,12 +95,16 @@ $routines = $routineStmt ? $routineStmt->fetchAll() : [];
                                 </div>
 
                                 <div class="d-flex justify-content-end gap-1 border-top border-secondary pt-2 flex-wrap">
+                                    <?php if (crims_admin_can('routine_manage')): ?>
                                     <a href="edit_routine.php?id=<?= $r['id'] ?>" class="btn btn-warning btn-sm text-dark fw-bold">
                                         <i class="fa-solid fa-pen-to-square me-1"></i>Edit
                                     </a>
+                                    <?php endif; ?>
+                                    <?php if (crims_admin_can('routine_delete')): ?>
                                     <a href="delete_routine.php?id=<?= (int)$r['id'] ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-danger btn-sm" onclick="return confirm('Delete this period?')">
                                         <i class="fa-solid fa-trash me-1"></i>Delete
                                     </a>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </div>

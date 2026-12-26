@@ -149,7 +149,7 @@ if (!empty($roll)) {
                                 <h4 class="text-white fw-bold mb-1 fs-5"><?= htmlspecialchars($student_info['full_name'] ?? $student_info['name'] ?? 'N/A') ?></h4>
                                 <div class="text-light small">
                                     <span class="text-warning fw-bold me-2">Roll: <?= htmlspecialchars($student_info['roll']) ?></span> | 
-                                    <span class="mx-1">Semester: <strong><?= htmlspecialchars($student_info['semester'] ?? 'N/A') ?></strong></span> | 
+                                    <span class="mx-1">Semester: <strong><?= htmlspecialchars(crims_format_semester($student_info['semester'] ?? '')) ?></strong></span> | 
                                     <span class="badge bg-secondary ms-1">Sec: <?= htmlspecialchars($student_info['section'] ?? 'N/A') ?></span>
                                 </div>
                             </div>
@@ -337,7 +337,7 @@ if (!empty($roll)) {
                                     </td>
                                     <td class="fw-bold text-warning"><?= htmlspecialchars($st['roll'] ?? '') ?></td>
                                     <td><?= htmlspecialchars($st['full_name'] ?? $st['name'] ?? 'N/A') ?></td>
-                                    <td><?= htmlspecialchars($st['semester'] ?? 'N/A') ?></td>
+                                    <td><?= htmlspecialchars(crims_format_semester($st['semester'] ?? '')) ?></td>
                                     <td><span class="badge bg-secondary"><?= htmlspecialchars($st['section'] ?? 'N/A') ?></span></td>
                                     <td><span class="badge bg-danger">0 Attendance</span></td>
                                     <td class="text-center">
@@ -371,7 +371,7 @@ if (!empty($roll)) {
                                             </div>
                                             <div class="text-white small fw-semibold"><?= htmlspecialchars($st['full_name'] ?? $st['name'] ?? 'N/A') ?></div>
                                             <div class="small text-light">
-                                                <span>Semester: <?= htmlspecialchars($st['semester'] ?? 'N/A') ?></span> | 
+                                                <span>Semester: <?= htmlspecialchars(crims_format_semester($st['semester'] ?? '')) ?></span> | 
                                                 <span>Sec: <?= htmlspecialchars($st['section'] ?? 'N/A') ?></span>
                                             </div>
                                         </div>

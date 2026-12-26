@@ -208,6 +208,11 @@ function getCategoryClass($cat) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CRIMS Student Portal</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#101C2C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="../assets/images/pwa-192.png">
+<script src="../assets/js/pwa.js" defer></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="icon" type="image/png" href="../assets/images/dgpi_logo.png">

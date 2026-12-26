@@ -150,14 +150,15 @@ include("../includes/navbar.php");
                         <label class="form-label fw-bold">Semester</label>
                         <select name="semester" class="form-control" required>
                             <option value="">Select Semester</option>
-                            <option value="1st" <?= ($student['semester'] == '1st') ? 'selected' : ''; ?>>1st Semester</option>
-                            <option value="2nd" <?= ($student['semester'] == '2nd') ? 'selected' : ''; ?>>2nd Semester</option>
-                            <option value="3rd" <?= ($student['semester'] == '3rd') ? 'selected' : ''; ?>>3rd Semester</option>
-                            <option value="4th" <?= ($student['semester'] == '4th') ? 'selected' : ''; ?>>4th Semester</option>
-                            <option value="5th" <?= ($student['semester'] == '5th') ? 'selected' : ''; ?>>5th Semester</option>
-                            <option value="6th" <?= ($student['semester'] == '6th') ? 'selected' : ''; ?>>6th Semester</option>
-                            <option value="7th" <?= ($student['semester'] == '7th') ? 'selected' : ''; ?>>7th Semester</option>
-                            <option value="8th" <?= ($student['semester'] == '8th') ? 'selected' : ''; ?>>8th Semester</option>
+                            <?php $curSemFmt = crims_format_semester($student['semester'] ?? ''); ?>
+                            <option value="1st Semester" <?= ($curSemFmt == '1st Semester') ? 'selected' : ''; ?>>1st Semester</option>
+                            <option value="2nd Semester" <?= ($curSemFmt == '2nd Semester') ? 'selected' : ''; ?>>2nd Semester</option>
+                            <option value="3rd Semester" <?= ($curSemFmt == '3rd Semester') ? 'selected' : ''; ?>>3rd Semester</option>
+                            <option value="4th Semester" <?= ($curSemFmt == '4th Semester') ? 'selected' : ''; ?>>4th Semester</option>
+                            <option value="5th Semester" <?= ($curSemFmt == '5th Semester') ? 'selected' : ''; ?>>5th Semester</option>
+                            <option value="6th Semester" <?= ($curSemFmt == '6th Semester') ? 'selected' : ''; ?>>6th Semester</option>
+                            <option value="7th Semester" <?= ($curSemFmt == '7th Semester') ? 'selected' : ''; ?>>7th Semester</option>
+                            <option value="8th Semester" <?= ($curSemFmt == '8th Semester') ? 'selected' : ''; ?>>8th Semester</option>
                         </select>
                     </div>
                     <div class="col-md-6">

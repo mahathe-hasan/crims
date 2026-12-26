@@ -15,6 +15,7 @@ if(!$subject){
 
 // --- ১. Add Task Logic ---
 if($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['action'] == 'add_task'){
+    if (!crims_admin_can('practical_manage')) { header("Location: index.php"); exit(); }
     crims_require_csrf();
     $task_type   = $_POST['task_type'];
     $title       = trim($_POST['title']);
@@ -30,6 +31,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['ac
 
 // --- ২. Edit Task Logic ---
 if($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['action'] == 'edit_task'){
+    if (!crims_admin_can('practical_manage')) { header("Location: index.php"); exit(); }
     crims_require_csrf();
     $task_id     = (int)$_POST['task_id'];
     $task_type   = $_POST['task_type'];
@@ -61,6 +63,7 @@ include("../includes/navbar.php");
 </div>
 
 <div class="row g-4">
+    <?php if (crims_admin_can('practical_manage')): ?>
     <div class="col-md-5">
         <div class="card border-0 shadow-sm" style="border-radius:15px;">
             <div class="card-header bg-primary text-white">
@@ -92,8 +95,9 @@ include("../includes/navbar.php");
             </div>
         </div>
     </div>
+    <?php endif; ?>
 
-    <div class="col-md-7">
+    <div class="<?= crims_admin_can('practical_manage') ? 'col-md-7' : 'col-12' ?>">
         <div class="card border-0 shadow-sm" style="border-radius:15px;">
             <div class="card-header bg-white py-3 border-0">
                 <h6 class="mb-0 fw-bold text-dark">Existing Tasks</h6>
@@ -119,6 +123,7 @@ include("../includes/navbar.php");
                                     </td>
                                     <td><?= htmlspecialchars($t['title']) ?></td>
                                     <td>
+                                        <?php if (crims_admin_can('practical_manage')): ?>
                                         <!-- Edit Button (Modal Trigger) -->
                                         <button class="btn btn-sm btn-warning me-1 text-white" 
                                                 data-bs-toggle="modal" 
@@ -126,11 +131,14 @@ include("../includes/navbar.php");
                                                 onclick='openEditModal(<?= json_encode($t, JSON_HEX_APOS | JSON_HEX_QUOT) ?>)'>
                                             <i class="fa-solid fa-pen-to-square"></i>
                                         </button>
+                                        <?php endif; ?>
 
+                                        <?php if (crims_admin_can('practical_delete')): ?>
                                         <!-- Delete Button -->
                                         <a href="delete_task.php?id=<?= (int)$t['id'] ?>&subject_id=<?= (int)$subject_id ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this task?')">
                                             <i class="fa-solid fa-trash"></i>
                                         </a>
+                                        <?php endif; ?>
                                     </td>
                                 </tr>
                                 <?php endforeach; ?>

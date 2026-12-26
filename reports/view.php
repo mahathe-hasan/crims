@@ -103,7 +103,7 @@ include("../includes/navbar.php");
 
 <div class="col-md-4">
     <span class="text-warning small fw-semibold">Semester</span><br>
-    <strong class="text-white"><?= htmlspecialchars($session['semester']) ?></strong>
+    <strong class="text-white"><?= htmlspecialchars(crims_format_semester($session['semester'] ?? '')) ?></strong>
 </div>
 
 <div class="col-md-4">

@@ -151,6 +151,11 @@ $photoPath = (!empty($photoName) && file_exists("../uploads/" . $photoName))
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($student['full_name']) ?> | Student Profile</title>
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#101C2C">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="../assets/images/pwa-192.png">
+    <script src="../assets/js/pwa.js" defer></script>
     <link rel="icon" type="image/png" href="../assets/images/dgpi_logo.png">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -355,6 +360,39 @@ $photoPath = (!empty($photoName) && file_exists("../uploads/" . $photoName))
             padding: 18px 15px;
             text-align: center;
         }
+        /* Mobile button & pill alignment */
+        .btn:not(.btn-close) {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        @media (max-width: 575.98px) {
+            .info-pills-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px !important;
+            }
+            .info-pills-grid .info-pill {
+                text-align: center;
+                padding: 7px 10px;
+                font-size: 0.76rem;
+                border-radius: 12px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .modal-footer {
+                display: flex !important;
+                gap: 8px;
+            }
+            .modal-footer > .btn {
+                flex: 1 1 0;
+                margin: 0 !important;
+                min-height: 38px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -394,10 +432,10 @@ $photoPath = (!empty($photoName) && file_exists("../uploads/" . $photoName))
                 <p class="text-info fw-semibold mb-3 small">
                     <i class="fa-solid fa-microchip me-1"></i> <?= htmlspecialchars($student['department']) ?>
                 </p>
-                <div class="d-flex flex-wrap justify-content-center justify-content-md-start gap-2">
+                <div class="d-flex flex-wrap justify-content-center justify-content-md-start gap-2 info-pills-grid">
                     <span class="info-pill"><i class="fa-solid fa-id-badge text-warning me-1"></i> Roll: <strong class="text-white"><?= htmlspecialchars($student['roll']) ?></strong></span>
                     <span class="info-pill"><i class="fa-solid fa-address-card text-info me-1"></i> Reg No: <strong class="text-white"><?= htmlspecialchars($student['registration']) ?></strong></span>
-                    <span class="info-pill"><i class="fa-solid fa-layer-group text-primary me-1"></i> Semester: <strong class="text-white"><?= htmlspecialchars($student['semester']) ?></strong></span>
+                    <span class="info-pill"><i class="fa-solid fa-layer-group text-primary me-1"></i> Semester: <strong class="text-white"><?= htmlspecialchars(crims_format_semester($student['semester'] ?? '')) ?></strong></span>
                     <span class="info-pill"><i class="fa-solid fa-users text-success me-1"></i> Section: <strong class="text-white"><?= htmlspecialchars($student['section']) ?></strong></span>
                     <span class="info-pill"><i class="fa-solid fa-clock text-warning me-1"></i> Shift: <strong class="text-white"><?= htmlspecialchars($student['shift']) ?></strong></span>
                 </div>

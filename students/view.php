@@ -34,9 +34,14 @@ include("../includes/navbar.php");
                 <i class="fa-solid fa-user-graduate me-2"></i>
                 Student Profile
             </h4>
-            <a href="pdf_single.php?id=<?= $student['id']; ?>" target="_blank" class="btn btn-light btn-sm fw-bold shadow-sm">
-                <i class="fa-solid fa-download me-1"></i> Download Student Info
-            </a>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="student_attendance_pdf.php?id=<?= (int)$student['id']; ?>" target="_blank" class="btn btn-danger btn-sm fw-bold shadow-sm">
+                    <i class="fa-solid fa-file-pdf me-1"></i> Attendance PDF
+                </a>
+                <a href="pdf_single.php?id=<?= (int)$student['id']; ?>" target="_blank" class="btn btn-light btn-sm fw-bold shadow-sm">
+                    <i class="fa-solid fa-download me-1"></i> Download Student Info
+                </a>
+            </div>
         </div>
 
         <div class="card-body p-3 p-md-4">
@@ -71,7 +76,7 @@ include("../includes/navbar.php");
                             </tr>
                             <tr>
                                 <th class="bg-light">Semester</th>
-                                <td><span class="badge bg-secondary"><?= htmlspecialchars($student['semester']); ?></span></td>
+                                <td><span class="badge bg-secondary"><?= htmlspecialchars(crims_format_semester($student['semester'] ?? '')); ?></span></td>
                             </tr>
                             <tr>
                                 <th class="bg-light">Shift</th>

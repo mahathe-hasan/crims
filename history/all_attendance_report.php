@@ -111,8 +111,8 @@ try {
                                         <span class="badge bg-warning text-dark fw-bold me-1">#<?= $sl++ ?> | Roll: <?= htmlspecialchars($row['roll'] ?? '') ?></span>
                                         <h6 class="fw-bold text-white mt-2 mb-1"><?= htmlspecialchars($st_name) ?></h6>
                                         <div class="small text-light opacity-75">
-                                            Sem: <strong><?= htmlspecialchars($row['semester'] ?? 'N/A') ?></strong> | 
-                                            Sec: <strong><?= htmlspecialchars($row['section'] ?? 'N/A') ?></strong>
+                                            Semester: <strong><?= htmlspecialchars(crims_format_semester($row['semester'] ?? '')) ?></strong> | 
+                                            Group: <strong><?= htmlspecialchars($row['section'] ?? 'N/A') ?></strong>
                                         </div>
                                     </div>
                                     <span class="badge bg-<?= $color ?> <?= $color == 'warning' ? 'text-dark' : '' ?> fs-6 px-3 py-2 rounded-pill">
@@ -175,7 +175,7 @@ try {
                                 <td><?= $sl++ ?></td>
                                 <td class="fw-bold text-warning"><?= htmlspecialchars($row['roll'] ?? '') ?></td>
                                 <td class="fw-semibold"><?= htmlspecialchars($st_name) ?></td>
-                                <td><?= htmlspecialchars($row['semester'] ?? 'N/A') ?></td>
+                                <td><?= htmlspecialchars(crims_format_semester($row['semester'] ?? '')) ?></td>
                                 <td><span class="badge bg-secondary"><?= htmlspecialchars($row['section'] ?? 'N/A') ?></span></td>
                                 <td class="text-center fw-bold"><?= $total ?></td>
                                 <td class="text-center fw-bold text-success"><?= $present ?></td>

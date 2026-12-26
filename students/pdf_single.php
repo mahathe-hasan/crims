@@ -90,7 +90,7 @@ $pdf->Cell(180, 5, 'Registration: ' . ($student['registration'] ?: 'N/A'), 0, 1,
 $pdf->SetX(15);
 $pdf->Cell(180, 5, 'Department: ' . $student['department'], 0, 1, 'L');
 $pdf->SetX(15);
-$pdf->Cell(180, 5, 'Semester: ' . $student['semester'], 0, 1, 'L');
+$pdf->Cell(180, 5, 'Semester: ' . crims_format_semester($student['semester'] ?? ''), 0, 1, 'L');
 
 // Move down below the header info block for the main table
 $pdf->SetY($start_y + 32);
@@ -109,7 +109,7 @@ $fields = [
     'Roll'                         => $student['roll'],
     'Registration'                 => $student['registration'],
     'Department'                   => $student['department'],
-    'Semester'                     => $student['semester'],
+    'Semester'                     => crims_format_semester($student['semester'] ?? ''),
     'Phone Number'                 => $student['phone'],
     'Email Address'                => $student['email'],
     'Emergency Contact Number'   => $student['emergency_contact'] ?? 'N/A',

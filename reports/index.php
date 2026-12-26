@@ -77,8 +77,8 @@ $reports = $stmt->fetchAll();
 <thead class="table-dark text-uppercase fs-7">
 <tr>
 <th class="py-3 px-3">Date</th>
-<th class="py-3">Semester & Dept</th>
-<th class="py-3">Sec / Shift</th>
+<th class="py-3">Semester &amp; Department</th>
+<th class="py-3">Group &amp; Shift</th>
 <th class="py-3">Subject Name</th>
 <th class="py-3">Teacher Name</th>
 <th class="py-3 text-center" width="260">Action</th>
@@ -89,12 +89,12 @@ $reports = $stmt->fetchAll();
 <tr>
 <td class="px-3 fw-semibold text-white"><?= date("d M, Y", strtotime($row['class_date'])) ?></td>
 <td>
-    <span class="badge bg-light text-dark border px-2 py-1 mb-1"><?= htmlspecialchars($row['semester']) ?></span><br>
+    <span class="badge bg-light text-dark border px-2 py-1 mb-1"><?= htmlspecialchars(crims_format_semester($row['semester'] ?? '')) ?></span><br>
     <small class="text-muted" style="font-size: 11px;"><?= htmlspecialchars($row['department'] ?? 'Computer Science and Technology') ?></small>
 </td>
 <td>
-    <span class="badge bg-info text-dark px-2 py-1">Sec: <?= htmlspecialchars($row['section'] ?? 'N/A') ?></span>
-    <span class="badge bg-secondary px-2 py-1"><?= htmlspecialchars($row['shift'] ?? 'N/A') ?></span>
+    <span class="badge bg-info text-dark px-2 py-1">Group: <?= htmlspecialchars($row['section'] ?? 'N/A') ?></span>
+    <span class="badge bg-secondary px-2 py-1">Shift: <?= htmlspecialchars($row['shift'] ?? 'N/A') ?></span>
 </td>
 <td class="fw-bold text-primary"><?= htmlspecialchars($row['course_name']) ?></td>
 <td class="fw-bold text-white"><i class="fa-solid fa-user-tie text-white-50 me-1"></i> <?= htmlspecialchars($row['teacher_name']) ?></td>
@@ -121,9 +121,9 @@ $reports = $stmt->fetchAll();
     <div class="card mb-3 border-0 shadow-sm rounded-3 bg-dark text-white p-3">
         <div class="d-flex justify-content-between align-items-center mb-2">
             <div>
-                <span class="badge bg-primary px-2 py-1"><?= htmlspecialchars($row['semester']) ?></span>
-                <span class="badge bg-info text-dark px-2 py-1">Sec: <?= htmlspecialchars($row['section'] ?? 'N/A') ?></span>
-                <span class="badge bg-secondary px-2 py-1"><?= htmlspecialchars($row['shift'] ?? 'N/A') ?></span>
+                <span class="badge bg-primary px-2 py-1"><?= htmlspecialchars(crims_format_semester($row['semester'] ?? '')) ?></span>
+                <span class="badge bg-info text-dark px-2 py-1">Group: <?= htmlspecialchars($row['section'] ?? 'N/A') ?></span>
+                <span class="badge bg-secondary px-2 py-1">Shift: <?= htmlspecialchars($row['shift'] ?? 'N/A') ?></span>
             </div>
             <span class="text-white small fw-semibold"><i class="fa-regular fa-calendar-days me-1"></i> <?= date("d M, Y", strtotime($row['class_date'])) ?></span>
         </div>

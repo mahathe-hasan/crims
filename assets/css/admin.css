@@ -1,20 +1,25 @@
 /* =====================================================
-   CRIMS Ultimate Dark Theme & Table Borders Fix
+   CRIMS Executive Dark-Navy & Cyan Theme (Admin Panel)
+   Main Background: #101C2C | Sidebar/Cards: #1C3047
+   Primary Accent: #27D9E8 | Text: #FFFFFF | Muted: #9FB3C8
 ===================================================== */
 
 :root {
-    --bg-body: #0f172a;         
-    --bg-navbar: #1e293b;       
-    --text-main: #f8fafc;       
-    --text-muted: #94a3b8;      
-    --sidebar-bg: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%);
-    --accent-blue: #3b82f6;     
+    --bg-body: #101C2C;
+    --bg-navbar: #1C3047;
+    --bg-card: #1C3047;
+    --text-main: #FFFFFF;
+    --text-muted: #9FB3C8;
+    --sidebar-bg: #1C3047;
+    --accent-cyan: #27D9E8;
+    --accent-cyan-dark: #1bc3d1;
+    --border-subtle: rgba(159, 179, 200, 0.16);
 }
 
 body {
     background-color: var(--bg-body) !important;
     color: var(--text-main) !important;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     overflow-x: hidden;
 }
 
@@ -25,57 +30,63 @@ body {
     position: fixed;
     top: 0;
     left: 0;
-    background: var(--sidebar-bg);
+    background: var(--sidebar-bg) !important;
+    border-right: 1px solid var(--border-subtle);
     color: var(--text-main);
     display: flex;
     flex-direction: column;
     z-index: 1050;
-    box-shadow: 4px 0 15px rgba(0, 0, 0, 0.2);
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.28);
     overflow-y: auto;
 }
 
 .sidebar .menu-items {
     flex-grow: 1;
-    padding: 5px 15px;
+    padding: 8px 14px;
 }
 
 .sidebar a {
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 10px 16px;
+    padding: 10px 15px;
     color: var(--text-muted);
     text-decoration: none;
     font-size: 14px;
     font-weight: 500;
-    border-radius: 8px;
+    border-radius: 10px;
     margin-bottom: 4px;
     transition: all 0.2s ease;
 }
 
 .sidebar a i {
-    font-size: 16px;
-    width: 24px;
+    font-size: 15px;
+    width: 22px;
     text-align: center;
 }
 
 .sidebar a:hover {
-    color: var(--text-main);
-    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+    background: rgba(39, 217, 232, 0.1);
 }
 
 .sidebar a.active {
-    color: #ffffff !important;
-    background-color: var(--accent-blue) !important;
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    color: #101C2C !important;
+    background-color: var(--accent-cyan) !important;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(39, 217, 232, 0.3);
+}
+
+.sidebar a.active i {
+    color: #101C2C !important;
 }
 
 /* Logout Button */
 .sidebar-footer .logout-btn {
-    background: rgba(239, 68, 68, 0.15) !important;
+    background: rgba(239, 68, 68, 0.14) !important;
     color: #fca5a5 !important;
     border: 1px solid rgba(239, 68, 68, 0.3);
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 10px 16px;
     display: flex;
     align-items: center;
@@ -88,7 +99,7 @@ body {
 
 .sidebar-footer .logout-btn:hover {
     background: #ef4444 !important;
-    color: #ffffff !important;
+    color: #FFFFFF !important;
 }
 
 /* Main Content Wrapper */
@@ -97,100 +108,170 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    background-color: var(--bg-body);
+    background-color: var(--bg-body) !important;
 }
 
-/* Navbar & Topbar (লেখা সবসময় উজ্জ্বল সাদা নিশ্চিত করা) */
+/* Navbar & Topbar */
 .topbar, .navbar, nav {
     background-color: var(--bg-navbar) !important;
-    color: #ffffff !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: #FFFFFF !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
 }
 
 .topbar *, .navbar *, nav * {
-    color: #ffffff !important;
+    color: #FFFFFF !important;
+}
+
+.topbar small, .topbar .text-muted {
+    color: var(--text-muted) !important;
 }
 
 /* Cards & Containers */
 .card, .bg-white, .table-responsive {
-    background-color: #1e293b !important;
-    color: #f8fafc !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background-color: var(--bg-card) !important;
+    color: #FFFFFF !important;
+    border: 1px solid var(--border-subtle) !important;
+}
+
+.card-header {
+    background-color: rgba(16, 28, 44, 0.45) !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+    color: #FFFFFF !important;
+}
+
+.card-header.bg-primary {
+    background-color: rgba(16, 28, 44, 0.65) !important;
+    border-bottom: 2px solid var(--accent-cyan) !important;
+    color: #FFFFFF !important;
+}
+
+.text-muted, .text-secondary, .text-white-50 {
+    color: var(--text-muted) !important;
+}
+
+.text-primary {
+    color: var(--accent-cyan) !important;
+}
+
+/* Primary Buttons aligned with #27D9E8 */
+.btn-primary {
+    background-color: var(--accent-cyan) !important;
+    border-color: var(--accent-cyan) !important;
+    color: #101C2C !important;
+    font-weight: 700;
+}
+
+.btn-primary:hover {
+    background-color: var(--accent-cyan-dark) !important;
+    border-color: var(--accent-cyan-dark) !important;
+    color: #101C2C !important;
+}
+
+.btn-outline-primary {
+    border-color: var(--accent-cyan) !important;
+    color: var(--accent-cyan) !important;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--accent-cyan) !important;
+    color: #101C2C !important;
 }
 
 /* =====================================================
-   Table Column & Row Borders (রো এবং কলামের রেখা দৃশ্যমান করা)
+   Table Column & Row Borders
 ===================================================== */
 .table {
-    color: #f8fafc !important;
-    background-color: #1e293b !important;
+    color: #FFFFFF !important;
+    background-color: var(--bg-card) !important;
     border-collapse: collapse !important;
     width: 100%;
+    --bs-table-bg: #1C3047;
+    --bs-table-color: #FFFFFF;
+    --bs-table-hover-bg: rgba(39, 217, 232, 0.08);
+    --bs-table-hover-color: #FFFFFF;
 }
 
 .table th, .table td {
-    color: #f8fafc !important;
-    background-color: #1e293b !important;
-    border: 1px solid rgba(255, 255, 255, 0.15) !important; /* স্পষ্ট বর্ডার রেখা */
+    color: #FFFFFF !important;
+    background-color: var(--bg-card) !important;
+    border: 1px solid var(--border-subtle) !important;
     padding: 12px 15px !important;
     vertical-align: middle;
 }
 
-.table th {
-    background-color: #1a2332 !important;
-    font-weight: 600;
-    border-bottom: 2px solid rgba(255, 255, 255, 0.2) !important;
+.table th, .table thead th, .table-primary th {
+    background-color: #101C2C !important;
+    color: var(--accent-cyan) !important;
+    font-weight: 700;
+    border-bottom: 2px solid rgba(39, 217, 232, 0.25) !important;
 }
 
 .table-striped > tbody > tr:nth-of-type(odd) > * {
-    background-color: #172033 !important;
-    color: #f8fafc !important;
+    background-color: #17283c !important;
+    color: #FFFFFF !important;
 }
 
-/* Search Box / Input Fields (হালকা সাদা প্লেসহোল্ডার ও লেখা) */
-input.form-control, select.form-select, textarea.form-control {
-    background-color: #0f172a !important;
-    color: #ffffff !important;
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+/* Search Box / Input Fields */
+input.form-control, select.form-select, select.form-control, textarea.form-control {
+    background-color: #101C2C !important;
+    color: #FFFFFF !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 10px;
 }
 
 input.form-control::placeholder, textarea.form-control::placeholder {
-    color: rgba(255, 255, 255, 0.5) !important; /* হালকা সাদা */
+    color: var(--text-muted) !important;
+    opacity: 0.75;
 }
 
-input.form-control:focus, select.form-select:focus {
-    background-color: #0f172a !important;
-    color: #ffffff !important;
-    border-color: var(--accent-blue) !important;
-    box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25);
+input.form-control:focus, select.form-select:focus, select.form-control:focus, textarea.form-control:focus {
+    background-color: #101C2C !important;
+    color: #FFFFFF !important;
+    border-color: var(--accent-cyan) !important;
+    box-shadow: 0 0 0 0.22rem rgba(39, 217, 232, 0.2) !important;
 }
 
-/* লোগোর ব্যাকগ্রাউন্ড পারফেক্ট সাদা এবং লেখা সাদা */
+select option {
+    background-color: #101C2C;
+    color: #FFFFFF;
+}
+
+/* Modals */
+.modal-content {
+    background-color: #1C3047 !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(39, 217, 232, 0.28) !important;
+}
+
+/* Sidebar Logo */
 .sidebar .logo {
     background: transparent !important;
 }
 
 .sidebar .logo .bg-white {
-    background-color: #ffffff !important;
+    background-color: #FFFFFF !important;
     padding: 6px;
     border-radius: 50%;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    box-shadow: 0 0 0 3px rgba(39, 217, 232, 0.3);
 }
 
-.sidebar .logo h5, 
+.sidebar .logo h5 {
+    color: #FFFFFF !important;
+}
+
 .sidebar .logo small {
-    color: #ffffff !important;
+    color: var(--text-muted) !important;
 }
 
 /* =====================================================
    Mobile Responsive Drawer Settings
 ===================================================== */
-@media (max-width: 992px) {
+@media (max-width: 991.98px) {
     .sidebar {
         left: -270px !important;
         transition: 0.3s ease-in-out;
     }
-    
+
     .sidebar.active {
         left: 0 !important;
     }
@@ -205,7 +286,7 @@ input.form-control:focus, select.form-select:focus {
         left: 0;
         width: 100vw;
         height: 100vh;
-        background: rgba(15, 23, 42, 0.7);
+        background: rgba(16, 28, 44, 0.78);
         backdrop-filter: blur(2px);
         z-index: 1040;
         display: none;
@@ -216,34 +297,121 @@ input.form-control:focus, select.form-select:focus {
     }
 }
 
-/* =====================================================
-   Exact Fixes: Menu Icon, Logo Background & Card Boxes
-===================================================== */
-
-/* ১. টপবারের মেনু বাটন বা বক্সের সাদা ব্যাকগ্রাউন্ড রিমুভ করা */
-.topbar .btn, 
+/* Topbar Menu Button & Logo Fixes */
+.topbar .btn,
 .navbar .btn,
 button.navbar-toggler,
 .navbar-toggler,
 .topbar button {
     background-color: transparent !important;
     border-color: transparent !important;
-    color: #ffffff !important;
+    color: #FFFFFF !important;
     box-shadow: none !important;
 }
 
-.topbar .btn:hover, 
+.topbar .btn:hover,
 .navbar .btn:hover {
-    background-color: rgba(255, 255, 255, 0.08) !important;
+    background-color: rgba(39, 217, 232, 0.12) !important;
 }
 
-/* ২. টপবার বা সাইডের লোগোর ব্যাকগ্রাউন্ড সাদা করা এবং ছবির ফিটিং ঠিক রাখা */
-.topbar img, 
+.topbar img,
 .navbar img,
 .sidebar .logo img {
-    background-color: #ffffff !important;
+    background-color: #FFFFFF !important;
     padding: 2px !important;
     border-radius: 6px !important;
     object-fit: contain !important;
 }
 
+/* =====================================================
+   Unified Button Geometry & Mobile Alignment System
+===================================================== */
+.content .btn:not(.btn-close) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    border-radius: 10px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.content .input-group .btn {
+    border-radius: 0 10px 10px 0;
+}
+
+@media (max-width: 767.98px) {
+    /* Cleanly stack page title + action button bars on phones */
+    .content > .container-fluid > .d-flex.justify-content-between,
+    .content > .d-flex.justify-content-between {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+
+    /* Turn top action button groups into a balanced equal-width grid */
+    .content > .container-fluid > .d-flex.justify-content-between > .d-flex,
+    .content > .d-flex.justify-content-between > .d-flex {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+        gap: 8px !important;
+        width: 100%;
+    }
+
+    .content > .container-fluid > .d-flex.justify-content-between > a.btn,
+    .content > .d-flex.justify-content-between > a.btn,
+    .content > .container-fluid > .d-flex.justify-content-between > button.btn,
+    .content > .d-flex.justify-content-between > button.btn {
+        width: 100%;
+    }
+
+    /* Card header button rows: clean wrap with full touch height */
+    .content .card-header.d-flex {
+        gap: 10px !important;
+    }
+
+    .content .card-header .d-flex.gap-2 {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 8px !important;
+        width: 100%;
+    }
+
+    /* Mobile card footer action buttons (View / Edit / PDF / Delete) -> neat aligned grid */
+    .content .card .border-top.pt-2.d-flex,
+    .content .card .d-flex.border-top.pt-2 {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+        gap: 8px !important;
+    }
+
+    .content .card .border-top.pt-2 .btn,
+    .content .card .d-flex.border-top.pt-2 .btn {
+        width: 100%;
+        padding: 7px 10px !important;
+        font-size: 0.8rem !important;
+    }
+
+    /* Consistent thumb-friendly button sizing on phones */
+    .content .btn:not(.btn-sm):not(.btn-close) {
+        padding: 9px 14px;
+        font-size: 0.86rem;
+    }
+
+    .content .btn-sm:not(.btn-close) {
+        min-height: 34px;
+        padding: 6px 10px;
+        font-size: 0.8rem;
+    }
+
+    /* Modal footer buttons sit side-by-side cleanly */
+    .modal-footer {
+        display: flex !important;
+        gap: 8px;
+    }
+    .modal-footer > .btn {
+        flex: 1 1 0;
+        margin: 0 !important;
+    }
+}

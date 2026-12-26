@@ -98,336 +98,277 @@ include("../includes/navbar.php");
 
 ?>
 
-<div class="row g-4">
+<style>
+    .adm-hero {
+        background: linear-gradient(135deg, #1C3047 0%, #101C2C 100%);
+        border: 1px solid rgba(39, 217, 232, 0.25);
+        border-radius: 18px;
+        padding: 24px 28px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+    .adm-kpi {
+        background: #1C3047;
+        border: 1px solid rgba(159, 179, 200, 0.16);
+        border-radius: 16px;
+        padding: 20px;
+        height: 100%;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .adm-kpi:hover {
+        transform: translateY(-2px);
+        border-color: rgba(39, 217, 232, 0.4);
+    }
+    .adm-kpi-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        flex-shrink: 0;
+    }
+    .adm-kpi-val {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #FFFFFF;
+        line-height: 1.15;
+    }
+    .adm-kpi-lbl {
+        font-size: 0.8rem;
+        color: #9FB3C8;
+        font-weight: 600;
+    }
+    .adm-quick-tile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #1C3047;
+        border: 1px solid rgba(159, 179, 200, 0.16);
+        border-radius: 14px;
+        padding: 15px 16px;
+        color: #FFFFFF;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.88rem;
+        transition: all 0.2s ease;
+        height: 100%;
+    }
+    .adm-quick-tile:hover {
+        background: rgba(39, 217, 232, 0.1);
+        border-color: #27D9E8;
+        color: #FFFFFF;
+        transform: translateY(-2px);
+    }
+    .adm-quick-ico {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.98rem;
+        flex-shrink: 0;
+    }
+    .adm-panel {
+        background: #1C3047 !important;
+        border: 1px solid rgba(159, 179, 200, 0.16) !important;
+        border-radius: 16px !important;
+        overflow: hidden;
+    }
+    .adm-panel-head {
+        background: rgba(16, 28, 44, 0.5) !important;
+        border-bottom: 1px solid rgba(159, 179, 200, 0.14) !important;
+        padding: 16px 20px;
+    }
+</style>
 
-    <!-- Total Students -->
-    <div class="col-lg-3 col-md-6">
-        <div class="card border-0 shadow-lg text-white"
-            style="background:linear-gradient(135deg,#2563eb,#1d4ed8); border-radius:18px;">
+<!-- Executive Welcome Hero -->
+<div class="adm-hero mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-md-8">
+            <span class="badge rounded-pill px-3 py-1 mb-2" style="background:rgba(39,217,232,0.14);color:#27D9E8;border:1px solid rgba(39,217,232,0.32);">
+                <i class="fa-solid fa-shield-halved me-1"></i> Administrator Overview
+            </span>
+            <h3 class="fw-bold text-white mb-1">
+                Welcome, <?= htmlspecialchars((string)($_SESSION['admin_name'] ?? 'Administrator'), ENT_QUOTES, 'UTF-8'); ?>
+            </h3>
+            <p class="mb-0 small" style="color:#9FB3C8;">
+                Class Record &amp; Information Management System • Dhaka Government Polytechnic Institute (CST)
+            </p>
+        </div>
+        <?php if (crims_admin_can('attendance')): ?>
+        <div class="col-md-4 text-md-end">
+            <a href="../attendance/calendar.php" class="btn fw-bold px-4 py-2 rounded-3" style="background:#27D9E8;color:#101C2C;">
+                <i class="fa-solid fa-calendar-days me-2"></i>Attendance Calendar
+            </a>
+        </div>
+        <?php endif; ?>
+    </div>
+</div>
 
-            <div class="card-body d-flex justify-content-between align-items-center">
+<!-- KPI Metric Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="adm-kpi d-flex align-items-center justify-content-between gap-2">
+            <div>
+                <div class="adm-kpi-lbl mb-1">Total Students</div>
+                <div class="adm-kpi-val"><?= $totalStudents ?></div>
+            </div>
+            <div class="adm-kpi-icon" style="background:rgba(39,217,232,0.16);color:#27D9E8;">
+                <i class="fa-solid fa-user-graduate"></i>
+            </div>
+        </div>
+    </div>
 
+    <div class="col-6 col-xl-3">
+        <div class="adm-kpi d-flex align-items-center justify-content-between gap-2">
+            <div>
+                <div class="adm-kpi-lbl mb-1">Present Today</div>
+                <div class="adm-kpi-val text-success"><?= $presentToday ?></div>
+            </div>
+            <div class="adm-kpi-icon" style="background:rgba(34,197,94,0.16);color:#4ade80;">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="adm-kpi d-flex align-items-center justify-content-between gap-2">
+            <div>
+                <div class="adm-kpi-lbl mb-1">Absent Today</div>
+                <div class="adm-kpi-val text-danger"><?= $absentToday ?></div>
+            </div>
+            <div class="adm-kpi-icon" style="background:rgba(239,68,68,0.16);color:#f87171;">
+                <i class="fa-solid fa-user-xmark"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="adm-kpi">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
                 <div>
-                    <h2><?= $totalStudents ?></h2>
-                    <p class="mb-0">Total Students</p>
+                    <div class="adm-kpi-lbl mb-1">Attendance Rate</div>
+                    <div class="adm-kpi-val" style="color:#27D9E8;"><?= $attendanceRate ?>%</div>
                 </div>
-
-                <i class="fa-solid fa-user-graduate fa-3x opacity-75"></i>
-
+                <div class="adm-kpi-icon" style="background:rgba(139,92,246,0.18);color:#a78bfa;">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
             </div>
-
+            <div class="progress" style="height:6px;background:#101C2C;border-radius:10px;">
+                <div class="progress-bar" style="width:<?= $attendanceRate ?>%;background:#27D9E8;border-radius:10px;"></div>
+            </div>
         </div>
     </div>
+</div>
 
-    <!-- Present -->
-    <div class="col-lg-3 col-md-6">
-        <div class="card border-0 shadow-lg text-white"
-            style="background:linear-gradient(135deg,#16a34a,#15803d); border-radius:18px;">
-
-            <div class="card-body d-flex justify-content-between align-items-center">
-
-                <div>
-                    <h2><?= $presentToday ?></h2>
-                    <p class="mb-0">Present Today</p>
-                </div>
-
-                <i class="fa-solid fa-circle-check fa-3x opacity-75"></i>
-
-            </div>
-
-        </div>
+<!-- Quick Actions (Shows only modules permitted for this Admin) -->
+<div class="row g-3 mb-4">
+    <?php if (crims_admin_can('students_add')): ?>
+    <div class="col-6 col-md-3">
+        <a href="../students/add.php" class="adm-quick-tile">
+            <span class="adm-quick-ico" style="background:rgba(39,217,232,0.16);color:#27D9E8;"><i class="fa-solid fa-user-plus"></i></span>
+            <span>Add Student</span>
+        </a>
     </div>
-
-    <!-- Absent -->
-    <div class="col-lg-3 col-md-6">
-        <div class="card border-0 shadow-lg text-white"
-            style="background:linear-gradient(135deg,#dc2626,#b91c1c); border-radius:18px;">
-
-            <div class="card-body d-flex justify-content-between align-items-center">
-
-                <div>
-                    <h2><?= $absentToday ?></h2>
-                    <p class="mb-0">Absent Today</p>
-                </div>
-
-                <i class="fa-solid fa-user-xmark fa-3x opacity-75"></i>
-
-            </div>
-
-        </div>
+    <?php endif; ?>
+    <?php if (crims_admin_can('attendance')): ?>
+    <div class="col-6 col-md-3">
+        <a href="../attendance/index.php" class="adm-quick-tile">
+            <span class="adm-quick-ico" style="background:rgba(34,197,94,0.16);color:#4ade80;"><i class="fa-solid fa-calendar-check"></i></span>
+            <span>Take Attendance</span>
+        </a>
     </div>
+    <div class="col-6 col-md-3">
+        <a href="../attendance/history.php" class="adm-quick-tile">
+            <span class="adm-quick-ico" style="background:rgba(245,158,11,0.16);color:#fbbf24;"><i class="fa-solid fa-clock-rotate-left"></i></span>
+            <span>Attendance History</span>
+        </a>
+    </div>
+    <?php endif; ?>
+    <?php if (crims_admin_can('reports')): ?>
+    <div class="col-6 col-md-3">
+        <a href="../reports/index.php" class="adm-quick-tile">
+            <span class="adm-quick-ico" style="background:rgba(239,68,68,0.16);color:#f87171;"><i class="fa-solid fa-file-pdf"></i></span>
+            <span>Reports</span>
+        </a>
+    </div>
+    <?php endif; ?>
+</div>
 
-    <!-- Attendance -->
-    <div class="col-lg-3 col-md-6">
-        <div class="card border-0 shadow-lg text-white"
-            style="background:linear-gradient(135deg,#7c3aed,#5b21b6); border-radius:18px;">
-
-            <div class="card-body">
-
-                <div class="d-flex justify-content-between align-items-center">
-
-                    <div>
-                        <h2><?= $attendanceRate ?>%</h2>
-                        <p class="mb-2">Attendance Rate</p>
+<div class="row g-4 mb-4">
+    <!-- Recent Attendance -->
+    <div class="col-lg-7">
+        <div class="card adm-panel h-100">
+            <div class="adm-panel-head d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold text-white mb-0">
+                    <i class="fa-solid fa-clock-rotate-left me-2" style="color:#27D9E8;"></i>Recent Attendance
+                </h6>
+                <?php if (crims_admin_can('attendance')): ?>
+                <a href="../attendance/history.php" class="btn btn-sm py-0 px-2" style="border:1px solid rgba(39,217,232,0.4);color:#27D9E8;">View All</a>
+                <?php endif; ?>
+            </div>
+            <div class="card-body p-3">
+                <?php if(count($recentAttendance)>0){ ?>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg:transparent;">
+                            <thead>
+                                <tr style="color:#27D9E8;font-size:0.76rem;text-transform:uppercase;">
+                                    <th>Course</th>
+                                    <th>Semester</th>
+                                    <th>Date</th>
+                                    <th>Teacher</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            <?php foreach($recentAttendance as $row){ ?>
+                                <tr>
+                                    <td class="fw-semibold text-white"><?= htmlspecialchars($row['course_name']) ?></td>
+                                    <td><span class="badge bg-secondary"><?= htmlspecialchars(crims_format_semester($row['semester'] ?? '')) ?></span></td>
+                                    <td class="small" style="color:#9FB3C8;"><?= date("d M Y",strtotime($row['class_date'])) ?></td>
+                                    <td class="small text-white"><?= htmlspecialchars($row['teacher_name']) ?></td>
+                                </tr>
+                            <?php } ?>
+                            </tbody>
+                        </table>
                     </div>
-
-                    <i class="fa-solid fa-chart-line fa-3x opacity-75"></i>
-
-                </div>
-
-                <div class="progress" style="height:8px;">
-                    <div class="progress-bar bg-light"
-                        style="width:<?= $attendanceRate ?>%">
-                    </div>
-                </div>
-
+                <?php } else { ?>
+                    <div class="text-center py-4 small" style="color:#9FB3C8;">No attendance records found.</div>
+                <?php } ?>
             </div>
-
         </div>
     </div>
 
-</div>
-
-<div class="card border-0 shadow-lg my-4"
-    style="border-radius:20px;
-    background:linear-gradient(135deg,#0d6efd,#3b82f6);
-    color:white;">
-
-    <div class="card-body p-4">
-
-        <div class="row align-items-center">
-
-            <div class="col-md-8">
-
-                <h2 class="fw-bold">
-                    Welcome,
-                    <?= $_SESSION['admin_name']; ?> 👋
-                </h2>
-
-                <p class="mb-1 fs-5">
-                    Class Record & Information Management System
-                </p>
-
-                <small>
-
-                    Dhaka Government Polytechnic Institute
-
-                    <br>
-
-                    <div class="mt-2">
-
-    <p class="mb-1">
-        <strong>Date :</strong>
-        <?= date("d F Y"); ?>
-    </p>
-
-    <p class="mb-0">
-        <strong>Time :</strong>
-        <?= date("h:i A"); ?>
-    </p>
-
-</div>
-
-                </small>
-
+    <!-- Semester Overview -->
+    <div class="col-lg-5">
+        <div class="card adm-panel h-100">
+            <div class="adm-panel-head">
+                <h6 class="fw-bold text-white mb-0">
+                    <i class="fa-solid fa-chart-column me-2 text-success"></i>Semester Overview
+                </h6>
             </div>
-
-            <div class="col-md-4 text-end d-none d-md-block">
-
-                <i class="fa-solid fa-school fa-5x opacity-50"></i>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-<!-- Calendar Button (Welcome কার্ডের নিচে যুক্ত করা হলো) -->
-<div class="mb-4">
-    <a href="../attendance/calendar.php" class="btn btn-dark w-100 py-3 shadow-sm fw-bold d-flex align-items-center justify-content-center gap-2" style="border-radius: 14px; background: linear-gradient(135deg, #1e293b, #0f172a); border: none;">
-        <i class="fa-solid fa-calendar-days fa-lg text-success"></i>
-        <span>View Attendance Calendar</span>
-    </a>
-</div>
-
-<div class="row mb-4 g-3">
-
-<div class="col-6 col-md-3">
-
-<a href="../students/add.php"
-class="btn btn-primary w-100 py-3 shadow-sm rounded-4">
-
-<i class="fa-solid fa-user-plus fa-lg"></i>
-
-<br>
-
-<span class="small fw-semibold">Add Student</span>
-
-</a>
-
-</div>
-
-<div class="col-6 col-md-3">
-
-<a href="../attendance/index.php"
-class="btn btn-success w-100 py-3 shadow-sm rounded-4">
-
-<i class="fa-solid fa-calendar-check fa-lg"></i>
-
-<br>
-
-<span class="small fw-semibold">Take Attendance</span>
-
-</a>
-
-</div>
-
-<div class="col-6 col-md-3">
-
-<a href="../attendance/history.php"
-class="btn btn-warning text-white w-100 py-3 shadow-sm rounded-4">
-
-<i class="fa-solid fa-clock-rotate-left fa-lg"></i>
-
-<br>
-
-<span class="small fw-semibold">Attendance History</span>
-
-</a>
-
-</div>
-
-<div class="col-6 col-md-3">
-
-<a href="../reports/index.php"
-class="btn btn-danger w-100 py-3 shadow-sm rounded-4">
-
-<i class="fa-solid fa-file-pdf fa-lg"></i>
-
-<br>
-
-<span class="small fw-semibold">Reports</span>
-
-</a>
-
-</div>
-
-</div>
-
-<div class="card border-0 shadow-lg mt-4" style="border-radius:18px;">
-
-    <div class="card-header bg-white border-0 pt-4">
-        <h4 class="fw-bold mb-0">
-            <i class="fa-solid fa-clock-rotate-left text-primary"></i>
-            Recent Attendance
-        </h4>
-    </div>
-
-    <div class="card-body">
-
-        <?php if(count($recentAttendance)>0){ ?>
-
-            <div class="table-responsive">
-
-                <table class="table table-hover align-middle">
-
-                    <thead class="table-primary">
-
-                        <tr>
-                            <th>Course</th>
-                            <th>Semester</th>
-                            <th>Date</th>
-                            <th>Teacher</th>
-                        </tr>
-
-                    </thead>
-
-                    <tbody>
-
-                    <?php foreach($recentAttendance as $row){ ?>
-
-                        <tr>
-
-                            <td><?= htmlspecialchars($row['course_name']) ?></td>
-
-                            <td><?= htmlspecialchars($row['semester']) ?></td>
-
-                            <td><?= date("d M Y",strtotime($row['class_date'])) ?></td>
-
-                            <td><?= htmlspecialchars($row['teacher_name']) ?></td>
-
-                        </tr>
-
-                    <?php } ?>
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        <?php } else { ?>
-
-            <div class="alert alert-info mb-0">
-                No attendance records found.
-            </div>
-
-        <?php } ?>
-
-    </div>
-
-</div>
-
-<div class="card border-0 shadow-lg mt-4 mb-4" style="border-radius:18px;">
-
-    <div class="card-header bg-white border-0">
-        <h4 class="fw-bold mb-0">
-            <i class="fa-solid fa-chart-column text-success"></i>
-            Semester Overview
-        </h4>
-    </div>
-
-    <div class="card-body">
-
-        <?php if(count($semesterData)>0){ ?>
-
-            <?php foreach($semesterData as $row){ ?>
-
-                <div class="mb-3">
-
-                    <div class="d-flex justify-content-between">
-
-                        <strong><?= htmlspecialchars($row['semester']) ?></strong>
-
-                        <span><?= $row['total'] ?> Students</span>
-
-                    </div>
-
-                    <div class="progress mt-2" style="height:10px;">
-
-                        <div
-                            class="progress-bar bg-success"
-                            style="width:<?= min($row['total']*5,100) ?>%">
+            <div class="card-body p-3 p-md-4">
+                <?php if(count($semesterData)>0){ ?>
+                    <?php foreach($semesterData as $row){
+                        $pct = ($totalStudents > 0) ? round(($row['total'] / $totalStudents) * 100) : min($row['total'] * 5, 100);
+                    ?>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <strong class="text-white"><?= htmlspecialchars(crims_format_semester($row['semester'] ?? '')) ?></strong>
+                                <span style="color:#9FB3C8;"><?= $row['total'] ?> Students</span>
+                            </div>
+                            <div class="progress" style="height:8px;background:#101C2C;border-radius:10px;">
+                                <div class="progress-bar" style="width:<?= $pct ?>%;background:linear-gradient(90deg,#27D9E8,#22c55e);border-radius:10px;"></div>
+                            </div>
                         </div>
-
-                    </div>
-
-                </div>
-
-            <?php } ?>
-
-        <?php }else{ ?>
-
-            <div class="alert alert-warning mb-0">
-                No semester data found.
+                    <?php } ?>
+                <?php } else { ?>
+                    <div class="text-center py-4 small" style="color:#9FB3C8;">No semester data found.</div>
+                <?php } ?>
             </div>
-
-        <?php } ?>
-
+        </div>
     </div>
-
 </div>
 
 <?php

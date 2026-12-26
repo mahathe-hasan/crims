@@ -179,7 +179,7 @@ $pdf->Cell(65,9,$session['department'] ?? 'Computer Science and Technology',1,0,
 $pdf->SetFont('Arial','B',10);
 $pdf->Cell(30,9,'Semester',1,0,'L',true);
 $pdf->SetFont('Arial','',10);
-$pdf->Cell(65,9,$session['semester'] ?? '',1,1,'L');
+$pdf->Cell(65,9,crims_format_semester($session['semester'] ?? ''),1,1,'L');
 
 /* Row 4: Section & Shift (Matched widths: 30 + 65 + 30 + 65 = 190) */
 $pdf->SetFont('Arial','B',10);

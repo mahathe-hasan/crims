@@ -109,9 +109,11 @@ function getAdminBadgeClass($catName) {
         <i class="fa-solid fa-calendar-days text-primary me-2"></i>
         Notice Management
     </h3>
+    <?php if (crims_admin_can('notice_manage')): ?>
     <a href="add.php" class="btn btn-primary fw-semibold shadow-sm">
         <i class="fa-solid fa-plus me-1"></i> Add Notice
     </a>
+    <?php endif; ?>
 </div>
 
 <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
@@ -147,12 +149,16 @@ function getAdminBadgeClass($catName) {
                                     <a href="view.php?id=<?= $row['id'] ?>" class="btn btn-sm btn-info text-white" title="View">
                                         <i class="fa-solid fa-eye"></i> View
                                     </a>
+                                    <?php if (crims_admin_can('notice_manage')): ?>
                                     <a href="edit.php?id=<?= $row['id'] ?>" class="btn btn-sm btn-warning text-dark fw-bold" title="Edit">
                                         <i class="fa-solid fa-pen-to-square"></i> Edit
                                     </a>
+                                    <?php endif; ?>
+                                    <?php if (crims_admin_can('notice_delete')): ?>
                                     <a href="delete.php?id=<?= (int)$row['id'] ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this notice?')" title="Delete">
                                         <i class="fa-solid fa-trash"></i> Delete
                                     </a>
+                                    <?php endif; ?>
                                 </div>
                             </td>
                         </tr>
@@ -183,12 +189,16 @@ function getAdminBadgeClass($catName) {
                                 <a href="view.php?id=<?= $row['id'] ?>" class="btn btn-info btn-sm text-white">
                                     <i class="fa-solid fa-eye me-1"></i>View
                                 </a>
+                                <?php if (crims_admin_can('notice_manage')): ?>
                                 <a href="edit.php?id=<?= $row['id'] ?>" class="btn btn-warning btn-sm text-dark fw-bold">
                                     <i class="fa-solid fa-pen-to-square me-1"></i>Edit
                                 </a>
+                                <?php endif; ?>
+                                <?php if (crims_admin_can('notice_delete')): ?>
                                 <a href="delete.php?id=<?= (int)$row['id'] ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-danger btn-sm" onclick="return confirm('Delete this notice?')">
                                     <i class="fa-solid fa-trash me-1"></i>Delete
                                 </a>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </div>

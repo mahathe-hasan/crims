@@ -8,8 +8,10 @@ include("../includes/navbar.php");
 
 $students = [];
 if (isset($_GET['semester'])) {
-    $stmt = $conn->prepare("SELECT id, full_name, roll FROM students WHERE semester=? ORDER BY CAST(roll AS UNSIGNED) ASC");
-    $stmt->execute([$_GET['semester']]);
+    $semFull  = crims_format_semester($_GET['semester']);
+    $semShort = trim(str_ireplace('Semester', '', $semFull));
+    $stmt = $conn->prepare("SELECT id, full_name, roll FROM students WHERE semester=? OR semester=? ORDER BY CAST(roll AS UNSIGNED) ASC");
+    $stmt->execute([$semFull, $semShort]);
     $students = $stmt->fetchAll();
 }
 ?>
@@ -121,6 +123,11 @@ if (isset($_GET['semester'])) {
                 <input type="hidden" name="<?= $key ?>" value="<?= htmlspecialchars($_GET[$key] ?? (($key=='class_date')?date('Y-m-d'):(($key=='class_time')?date('H:i'):(($key=='department')?'Computer Science and Technology':'')))); ?>">
             <?php endforeach; ?>
 
+            <!-- Quick Roll / Name Search -->
+            <div class="mb-3">
+                <input type="text" id="adminRollSearch" class="form-control" placeholder="Search by Roll or Student Name..." oninput="filterAdminAttRows(this.value)">
+            </div>
+
             <div class="table-responsive">
                 <table class="table table-bordered align-middle">
                     <thead>
@@ -132,7 +139,7 @@ if (isset($_GET['semester'])) {
                     </thead>
                     <tbody>
                         <?php foreach($students as $s): ?>
-                        <tr>
+                        <tr class="admin-att-row">
                             <td class="fw-bold"><?= htmlspecialchars($s['roll']); ?></td>
                             <td><?= htmlspecialchars($s['full_name']); ?></td>
                             <td class="text-center">
@@ -144,10 +151,38 @@ if (isset($_GET['semester'])) {
                     </tbody>
                 </table>
             </div>
+
+            <!-- Live Present / Absent / Total Counter -->
+            <div class="d-flex justify-content-around align-items-center flex-wrap gap-2 mt-3 mb-2 p-2 rounded-3 fw-bold" style="background:#101C2C;border:1px solid rgba(159,179,200,0.2);">
+                <span class="text-success">Present: <span id="adminLivePresent">0</span></span>
+                <span class="text-muted">|</span>
+                <span class="text-danger">Absent: <span id="adminLiveAbsent"><?= count($students) ?></span></span>
+                <span class="text-muted">|</span>
+                <span class="text-primary">Total: <span id="adminLiveTotal"><?= count($students) ?></span></span>
+            </div>
+
             <button type="submit" class="btn btn-success w-100 mt-2"><i class="fa-solid fa-floppy-disk"></i> Save Attendance</button>
         </form>
 
         <script>
+        function updateAdminLiveCounter() {
+            const inputs = document.querySelectorAll('input[name="present[]"]');
+            const total = inputs.length;
+            let present = 0;
+            inputs.forEach(i => { if (i.value !== "") present++; });
+            const pEl = document.getElementById('adminLivePresent');
+            const aEl = document.getElementById('adminLiveAbsent');
+            const tEl = document.getElementById('adminLiveTotal');
+            if (pEl) pEl.textContent = present;
+            if (aEl) aEl.textContent = total - present;
+            if (tEl) tEl.textContent = total;
+        }
+        function filterAdminAttRows(q) {
+            const val = (q || '').trim().toLowerCase();
+            document.querySelectorAll('.admin-att-row').forEach(r => {
+                r.style.display = r.innerText.toLowerCase().includes(val) ? '' : 'none';
+            });
+        }
         function toggleAtt(id) {
             let inp = document.getElementById('input_' + id);
             let btn = document.getElementById('btn_' + id);
@@ -160,6 +195,7 @@ if (isset($_GET['semester'])) {
                 btn.className = "btn btn-sm btn-danger px-3 w-100";
                 btn.innerText = "Absent";
             }
+            updateAdminLiveCounter();
         }
         </script>
         <?php endif; ?>

@@ -85,14 +85,15 @@ try {
 
     /* ========= Get Students ========= */
 
+    $semShort = trim(str_ireplace('Semester', '', (string)$semester));
     $students = $conn->prepare("
     SELECT id
     FROM students
-    WHERE semester = ?
+    WHERE semester = ? OR semester = ?
     ORDER BY CAST(roll AS UNSIGNED) ASC
     ");
 
-    $students->execute([$semester]);
+    $students->execute([$semester, $semShort]);
 
     /* ========= Save Attendance Details ========= */
 

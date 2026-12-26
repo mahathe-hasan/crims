@@ -130,7 +130,7 @@ foreach($students as $row){
     $pdf->Cell(55,9,$row['full_name'],1,0,'C',true);      
     $pdf->Cell(30,9,$row['registration'],1,0,'C',true);
     $pdf->Cell(75,9,$row['department'],1,0,'C',true);      
-    $pdf->Cell(25,9,$row['semester'],1,0,'C',true);
+    $pdf->Cell(25,9,crims_format_semester($row['semester'] ?? ''),1,0,'C',true);
     $pdf->Cell(22,9,$row['shift'],1,0,'C',true);
     $pdf->Cell(20,9,$row['section'],1,0,'C',true);
     $pdf->Cell(22,9,$row['session'],1,1,'C',true);

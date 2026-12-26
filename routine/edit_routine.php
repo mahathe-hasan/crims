@@ -20,8 +20,14 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
     $period_span  = trim($_POST['period_span']);
 
     if(!empty($day_name) && !empty($period_no)){
-        $stmt = $conn->prepare("UPDATE routines SET day_name = ?, period_no = ?, time_slot = ?, subject_code = ?, subject_name = ?, teacher_code = ?, room_no = ?, period_span = ? WHERE id = ?");
-        $stmt->execute([$day_name, $period_no, $time_slot, $subject_code, $subject_name, $teacher_code, $room_no, $period_span, $id]);
+        $hasSubjectNameCol = (bool)$conn->query("SHOW COLUMNS FROM routines LIKE 'subject_name'")->fetch();
+        if ($hasSubjectNameCol) {
+            $stmt = $conn->prepare("UPDATE routines SET day_name = ?, period_no = ?, time_slot = ?, subject_code = ?, subject_name = ?, teacher_code = ?, room_no = ?, period_span = ? WHERE id = ?");
+            $stmt->execute([$day_name, $period_no, $time_slot, $subject_code, $subject_name, $teacher_code, $room_no, $period_span, $id]);
+        } else {
+            $stmt = $conn->prepare("UPDATE routines SET day_name = ?, period_no = ?, time_slot = ?, subject_code = ?, teacher_code = ?, room_no = ?, period_span = ? WHERE id = ?");
+            $stmt->execute([$day_name, $period_no, $time_slot, $subject_code, $teacher_code, $room_no, $period_span, $id]);
+        }
         header("Location: index.php?success=update");
         exit();
     }

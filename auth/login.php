@@ -29,7 +29,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $mins = (int)ceil($lockSeconds / 60);
             $error = "Too many failed attempts. Please try again in {$mins} minute(s).";
         } else {
-            $stmt = $conn->prepare("SELECT id, full_name, password FROM admins WHERE username = ? LIMIT 1");
+            $stmt = $conn->prepare("SELECT id, full_name, username, password FROM admins WHERE username = ? LIMIT 1");
             $stmt->execute([$username]);
             $admin = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -45,10 +45,31 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             }
 
             if ($isValid) {
-                crims_login_clear_failures('admin', $username);
-                crims_establish_admin_session((int)$admin['id'], (string)$admin['full_name']);
-                header("Location: ../admin/dashboard.php");
-                exit();
+                // Check if admin account is active in admin_access (if table exists)
+                $isActiveAdmin = true;
+                try {
+                    $accStmt = $conn->prepare("SELECT is_active FROM admin_access WHERE admin_id = ? LIMIT 1");
+                    $accStmt->execute([(int)$admin['id']]);
+                    $accRow = $accStmt->fetch(PDO::FETCH_ASSOC);
+                    if ($accRow && (int)$accRow['is_active'] !== 1) {
+                        $isActiveAdmin = false;
+                    }
+                } catch (PDOException $e) {
+                    $isActiveAdmin = true;
+                }
+
+                if (!$isActiveAdmin) {
+                    crims_login_record_failure('admin', $username);
+                    $error = "Invalid username or password.";
+                } else {
+                    crims_login_clear_failures('admin', $username);
+                    crims_establish_admin_session((int)$admin['id'], (string)$admin['full_name']);
+                    $_SESSION['admin_username'] = (string)$admin['username'];
+                    require_once("../config/admin_activity.php");
+                    crims_log_admin_activity($conn, 'LOGIN', 'Auth', 'Logged into Admin Panel', (int)$admin['id'], (string)$admin['full_name'], (string)$admin['username']);
+                    header("Location: ../admin/dashboard.php");
+                    exit();
+                }
             } else {
                 crims_login_record_failure('admin', $username);
                 $error = "Invalid username or password.";
@@ -64,6 +85,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Login | CRIMS - DGPI</title>
     <link rel="icon" type="image/png" href="../assets/images/dgpi_logo.png">
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#101C2C">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="../assets/images/pwa-192.png">
+    <script src="../assets/js/pwa.js" defer></script>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">

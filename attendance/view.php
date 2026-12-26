@@ -60,7 +60,7 @@ include("../includes/navbar.php");
 
 <div class="col-md-4 mb-3">
 <b>Semester:</b><br>
-<?= htmlspecialchars($info['semester']) ?>
+<?= htmlspecialchars(crims_format_semester($info['semester'] ?? '')) ?>
 </div>
 
 <div class="col-md-4 mb-3">

@@ -112,7 +112,7 @@ if (!empty($roll)) {
                             <div class="small text-light">
                                 Roll (User ID): <strong class="text-warning"><?= htmlspecialchars($student['roll']) ?></strong> | 
                                 Reg No: <strong class="text-info"><?= htmlspecialchars($student['registration']) ?></strong> | 
-                                Sem: <strong><?= htmlspecialchars($student['semester']) ?></strong> (Sec: <?= htmlspecialchars($student['section']) ?>)
+                                Semester: <strong><?= htmlspecialchars(crims_format_semester($student['semester'] ?? '')) ?></strong> (Group: <?= htmlspecialchars($student['section']) ?>)
                             </div>
                         </div>
                         <span class="badge <?= empty($student['password']) ? 'bg-info text-dark' : 'bg-warning text-dark' ?> px-3 py-2">
@@ -207,7 +207,7 @@ if (!empty($roll)) {
                                         <tbody>
                                             <?php foreach ($results as $r): ?>
                                                 <tr>
-                                                    <td><?= htmlspecialchars($r['semester']) ?></td>
+                                                    <td><?= htmlspecialchars(crims_format_semester($r['semester'] ?? '')) ?></td>
                                                     <td>
                                                         <?php if ($r['status'] === 'Passed'): ?>
                                                             <span class="badge bg-success">GPA: <?= number_format($r['gpa'], 2) ?></span>

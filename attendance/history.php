@@ -31,13 +31,17 @@ ORDER BY class_date DESC, id DESC
 ");
 
 $sessions = $stmt->fetchAll();
+$allSubjects = $conn->query("SELECT subject_code, subject_name FROM subjects ORDER BY subject_code ASC")->fetchAll(PDO::FETCH_ASSOC);
 
 ?>
 
 <div class="container-fluid px-2 px-md-4 py-3">
     <div class="card shadow-sm border-0 rounded-4 overflow-hidden bg-dark text-white">
-        <div class="card-header bg-success text-white py-3 px-4">
+        <div class="card-header bg-success text-white py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
             <h4 class="mb-0 fw-bold"><i class="fa-solid fa-clock-rotate-left me-2"></i>Attendance History</h4>
+            <button type="button" class="btn btn-sm btn-primary fw-bold" data-bs-toggle="modal" data-bs-target="#adminMonthlySheetModal">
+                <i class="fa-solid fa-table-cells me-1"></i>Monthly Sheet PDF
+            </button>
         </div>
 
         <div class="card-body p-3 p-md-4">
@@ -88,7 +92,7 @@ $sessions = $stmt->fetchAll();
                             <td class="fw-bold"><?= $i++ ?></td>
                             <td class="text-nowrap"><?= date("d-m-Y", strtotime($row['class_date'])) ?></td>
                             <td class="text-nowrap"><?= date("h:i A", strtotime($row['class_time'])) ?></td>
-                            <td><span class="badge bg-secondary"><?= htmlspecialchars($row['semester']) ?></span></td>
+                            <td><span class="badge bg-secondary"><?= htmlspecialchars(crims_format_semester($row['semester'] ?? '')) ?></span></td>
                             <td class="small text-nowrap">
                                 Sec: <?= htmlspecialchars($row['section'] ?? '-') ?><br>
                                 Shift: <?= htmlspecialchars($row['shift'] ?? '-') ?>
@@ -105,9 +109,13 @@ $sessions = $stmt->fetchAll();
                             <td>
                                 <div class="d-flex justify-content-center gap-1 flex-wrap">
                                     <a href="view.php?id=<?= $row['id'] ?>" class="btn btn-info btn-sm text-white" title="View"><i class="fa-solid fa-eye"></i></a>
+                                    <?php if (crims_admin_can('attendance_edit')): ?>
                                     <a href="../attendance/edit.php?id=<?= $row['id'] ?>" class="btn btn-warning btn-sm text-dark" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a>
+                                    <?php endif; ?>
                                     <a href="pdf.php?id=<?= $row['id'] ?>" class="btn btn-danger btn-sm" title="PDF"><i class="fa-solid fa-file-pdf"></i></a>
+                                    <?php if (crims_admin_can('attendance_delete')): ?>
                                     <a href="delete.php?id=<?= (int)$row['id'] ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-dark btn-sm" onclick="return confirm('Delete this attendance?')" title="Delete"><i class="fa-solid fa-trash me-1"></i>Delete</a>
+                                    <?php endif; ?>
                                 </div>
                             </td>
                         </tr>
@@ -134,7 +142,7 @@ $sessions = $stmt->fetchAll();
                             <p class="text-white-50 small mb-2">Code: <strong class="text-white"><?= htmlspecialchars($row['course_code'] ?? 'N/A') ?></strong></p>
                             
                             <div class="mb-2 small text-white">
-                                <div><strong>Semester:</strong> <?= htmlspecialchars($row['semester']) ?></div>
+                                <div><strong>Semester:</strong> <?= htmlspecialchars(crims_format_semester($row['semester'] ?? '')) ?></div>
                                 <div><strong>Section:</strong> <?= htmlspecialchars($row['section'] ?? '-') ?> | <strong>Shift:</strong> <?= htmlspecialchars($row['shift'] ?? '-') ?></div>
                                 <div><strong>Teacher:</strong> <?= htmlspecialchars($row['teacher_name']) ?></div>
                             </div>
@@ -146,9 +154,13 @@ $sessions = $stmt->fetchAll();
 
                             <div class="d-flex justify-content-end gap-1 border-top border-secondary pt-2 flex-wrap">
                                 <a href="view.php?id=<?= $row['id'] ?>" class="btn btn-info btn-sm text-white"><i class="fa-solid fa-eye me-1"></i>View</a>
+                                <?php if (crims_admin_can('attendance_edit')): ?>
                                 <a href="../attendance/edit.php?id=<?= $row['id'] ?>" class="btn btn-warning btn-sm text-dark fw-bold"><i class="fa-solid fa-pen-to-square me-1"></i>Edit</a>
+                                <?php endif; ?>
                                 <a href="pdf.php?id=<?= $row['id'] ?>" class="btn btn-danger btn-sm"><i class="fa-solid fa-file-pdf me-1"></i>PDF</a>
+                                <?php if (crims_admin_can('attendance_delete')): ?>
                                 <a href="delete.php?id=<?= (int)$row['id'] ?>&csrf_token=<?= urlencode(crims_csrf_token()) ?>" class="btn btn-dark btn-sm text-white border border-light" onclick="return confirm('Delete this attendance?')"><i class="fa-solid fa-trash me-1"></i>Delete</a>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </div>
@@ -157,6 +169,41 @@ $sessions = $stmt->fetchAll();
             </div>
             <?php } ?>
 
+        </div>
+    </div>
+</div>
+
+<!-- Admin Monthly Attendance Sheet Modal -->
+<div class="modal fade" id="adminMonthlySheetModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title fw-bold"><i class="fa-solid fa-table-cells text-primary me-2"></i>Monthly Attendance Sheet (Register PDF)</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="GET" action="monthly_sheet_pdf.php" target="_blank">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Select Month</label>
+                        <input type="month" name="month" class="form-control" value="<?= date('Y-m') ?>" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Select Subject</label>
+                        <select name="course_code" class="form-select">
+                            <option value="">All Subjects</option>
+                            <?php foreach ($allSubjects as $sub): ?>
+                                <option value="<?= htmlspecialchars($sub['subject_code']) ?>">
+                                    <?= htmlspecialchars($sub['subject_code'] . ' — ' . $sub['subject_name']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-file-pdf me-1"></i>Download PDF</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>

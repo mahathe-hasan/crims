@@ -38,7 +38,7 @@ $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $total_students = count($students);
 
 $first_st     = $students[0] ?? [];
-$box_semester = $first_st['semester'] ?? 'All';
+$box_semester = !empty($first_st['semester']) ? crims_format_semester($first_st['semester']) : 'All';
 $box_section  = $first_st['section'] ?? 'All';
 $box_shift    = $first_st['shift'] ?? 'Day';
 

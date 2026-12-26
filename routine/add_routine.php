@@ -12,8 +12,14 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
     $teacher_code = trim($_POST['teacher_code']);
     $room_no      = trim($_POST['room_no']);
 
-    $stmt = $conn->prepare("INSERT INTO routines (day_name, period_no, time_slot, subject_code, subject_name, teacher_code, room_no) VALUES (?, ?, ?, ?, ?, ?, ?)");
-    $stmt->execute([$day_name, $period_no, $time_slot, $subject_code, $subject_name, $teacher_code, $room_no]);
+    $hasSubjectNameCol = (bool)$conn->query("SHOW COLUMNS FROM routines LIKE 'subject_name'")->fetch();
+    if ($hasSubjectNameCol) {
+        $stmt = $conn->prepare("INSERT INTO routines (day_name, period_no, time_slot, subject_code, subject_name, teacher_code, room_no) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        $stmt->execute([$day_name, $period_no, $time_slot, $subject_code, $subject_name, $teacher_code, $room_no]);
+    } else {
+        $stmt = $conn->prepare("INSERT INTO routines (day_name, period_no, time_slot, subject_code, teacher_code, room_no) VALUES (?, ?, ?, ?, ?, ?)");
+        $stmt->execute([$day_name, $period_no, $time_slot, $subject_code, $teacher_code, $room_no]);
+    }
     header("Location: index.php?success=1");
     exit();
 }

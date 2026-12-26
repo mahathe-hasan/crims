@@ -130,14 +130,14 @@ include("../includes/navbar.php");
                         <label class="form-label fw-bold">Semester</label>
                         <select name="semester" class="form-control" required>
                             <option value="">Select Semester</option>
-                            <option value="1st">1st Semester</option>
-                            <option value="2nd">2nd Semester</option>
-                            <option value="3rd">3rd Semester</option>
-                            <option value="4th">4th Semester</option>
-                            <option value="5th">5th Semester</option>
-                            <option value="6th">6th Semester</option>
-                            <option value="7th">7th Semester</option>
-                            <option value="8th">8th Semester</option>
+                            <option value="1st Semester">1st Semester</option>
+                            <option value="2nd Semester">2nd Semester</option>
+                            <option value="3rd Semester">3rd Semester</option>
+                            <option value="4th Semester">4th Semester</option>
+                            <option value="5th Semester">5th Semester</option>
+                            <option value="6th Semester">6th Semester</option>
+                            <option value="7th Semester">7th Semester</option>
+                            <option value="8th Semester">8th Semester</option>
                         </select>
                     </div>
                     <div class="col-md-6">

@@ -145,7 +145,7 @@ if(count($zero_students) > 0) {
         }
 
         $fullName = $row['full_name'] ?? $row['name'] ?? 'N/A';
-        $semester = $row['semester'] ?? 'N/A';
+        $semester = crims_format_semester($row['semester'] ?? '');
         $section  = $row['section'] ?? 'N/A';
 
         $pdf->Cell(15, 9, $sl++, 1, 0, 'C', true);

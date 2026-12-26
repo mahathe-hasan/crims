@@ -24,14 +24,16 @@ if (!$session) {
 }
 
 // Fetch students and existing attendance status for this session
-$stmt_att = $conn->prepare("
-    SELECT s.id as student_id, s.full_name, s.roll, a.status 
-    FROM students s 
-    LEFT JOIN attendance a ON s.id = a.student_id AND a.session_id = ?
-    WHERE s.semester = ?
+    $semShort = trim(str_ireplace('Semester', '', (string)$session['semester']));
+    $stmt_att = $conn->prepare("
+    SELECT s.id as student_id, s.full_name, s.roll,
+           CASE WHEN ad.status = 'Present' THEN 1 ELSE 0 END AS status
+    FROM students s
+    LEFT JOIN attendance_details ad ON s.id = ad.student_id AND ad.session_id = ?
+    WHERE s.semester = ? OR s.semester = ?
     ORDER BY CAST(s.roll AS UNSIGNED) ASC
 ");
-$stmt_att->execute([$id, $session['semester']]);
+$stmt_att->execute([$id, $session['semester'], $semShort]);
 $students = $stmt_att->fetchAll();
 
 // Handle Form Submission for Update
@@ -56,20 +58,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ");
     $update_session->execute([$course_name, $course_code, $teacher_name, $department, $semester, $section, $shift, $class_date, $class_time, $id]);
 
-    // Update Attendance Records
+    // Update Attendance Records (shared attendance_details table)
     foreach ($students as $student) {
         $student_id = $student['student_id'];
-        $status = in_array($student_id, $present_students) ? 1 : 0;
+        $status = in_array($student_id, $present_students) ? 'Present' : 'Absent';
 
         // Check if record exists
-        $check = $conn->prepare("SELECT id FROM attendance WHERE session_id = ? AND student_id = ?");
+        $check = $conn->prepare("SELECT id FROM attendance_details WHERE session_id = ? AND student_id = ?");
         $check->execute([$id, $student_id]);
         
         if ($check->rowCount() > 0) {
-            $update_att = $conn->prepare("UPDATE attendance SET status = ? WHERE session_id = ? AND student_id = ?");
+            $update_att = $conn->prepare("UPDATE attendance_details SET status = ? WHERE session_id = ? AND student_id = ?");
             $update_att->execute([$status, $id, $student_id]);
         } else {
-            $insert_att = $conn->prepare("INSERT INTO attendance (session_id, student_id, status) VALUES (?, ?, ?)");
+            $insert_att = $conn->prepare("INSERT INTO attendance_details (session_id, student_id, status) VALUES (?, ?, ?)");
             $insert_att->execute([$id, $student_id, $status]);
         }
     }
@@ -113,7 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div class="col-md-4">
                     <label class="form-label text-white">Semester</label>
-                    <input type="text" name="semester" class="form-control bg-secondary text-white border-0" value="<?= htmlspecialchars($session['semester'] ?? '') ?>" required>
+                    <input type="text" name="semester" class="form-control bg-secondary text-white border-0" value="<?= htmlspecialchars(crims_format_semester($session['semester'] ?? '')) ?>" required>
                 </div>
 
                 <!-- Section Dropdown -->

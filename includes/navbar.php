@@ -3,8 +3,8 @@
     <div class="topbar d-flex justify-content-between align-items-center px-4 py-3 bg-white shadow-sm">
         
         <div class="d-flex align-items-center gap-3">
-            <!-- Hamburger Menu (Mobile Only) -->
-            <button class="btn btn-light d-md-none border p-2" onclick="toggleSidebar()">
+            <!-- Hamburger Menu (Mobile & Tablet up to 991px) -->
+            <button class="btn btn-light d-lg-none border p-2" onclick="toggleSidebar()" aria-label="Toggle Sidebar">
                 <i class="fa-solid fa-bars fs-5"></i>
             </button>
 
