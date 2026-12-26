@@ -2,12 +2,17 @@
 /**
  * CRIMS Centralized Security, Authorization, CSRF, Rate-Limiting & Anti-Bot Protection
  * Strictly database-immutable: uses local file-based state in /storage/security/.
+ *
+ * Copyright (c) 2026 MD. MAHATHE HASAN TUHIN. All Rights Reserved.
+ * Unauthorized copying, rebranding, or redistribution is strictly prohibited.
  */
 
 if (defined('CRIMS_SECURITY_LOADED')) {
     return;
 }
 define('CRIMS_SECURITY_LOADED', true);
+define('CRIMS_AUTHOR', 'MD. MAHATHE HASAN TUHIN');
+define('CRIMS_AUTHOR_SIGNATURE', 'CRIMS-DGPI-CST-2026-MMHT-' . substr(hash('sha256', 'CRIMS|MD. MAHATHE HASAN TUHIN|DGPI'), 0, 12));
 
 // Production-safe error handling: never expose raw stack traces or SQL errors
 ini_set('display_errors', '0');
@@ -54,6 +59,7 @@ if (!function_exists('crims_send_security_headers')) {
         header('Referrer-Policy: strict-origin-when-cross-origin');
         header('Permissions-Policy: geolocation=(), microphone=(), camera=()');
         header('X-XSS-Protection: 1; mode=block');
+        header('X-Author: ' . CRIMS_AUTHOR);
         if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
             header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
         }

@@ -2,6 +2,7 @@
 /**
  * CRIMS Pro — Centralized Admin Module & Granular Action Permission Guard (Stealth Mode)
  * Existing admins without a row in `admin_access` remain Super Admins automatically.
+ * Copyright (c) 2026 MD. MAHATHE HASAN TUHIN. All Rights Reserved.
  */
 
 if (!function_exists('crims_admin_permission_groups')) {

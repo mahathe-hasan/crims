@@ -75,6 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#101C2C">
+    <meta name="author" content="MD. MAHATHE HASAN TUHIN">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="apple-touch-icon" href="../assets/images/pwa-192.png">
     <script src="../assets/js/pwa.js" defer></script>

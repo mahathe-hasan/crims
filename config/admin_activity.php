@@ -3,6 +3,7 @@
  * CRIMS Pro — Centralized Admin Activity Logger
  * Tracks logins, logouts, page views, edits, deletes, attendance saves, and PDF exports.
  * Never logs passwords, CSRF tokens, or sensitive credentials.
+ * Copyright (c) 2026 MD. MAHATHE HASAN TUHIN. All Rights Reserved.
  */
 
 if (!function_exists('crims_log_admin_activity')) {

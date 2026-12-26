@@ -14,6 +14,7 @@ $hasPhoto = ($teacherPhoto !== '' && file_exists(__DIR__ . '/../../uploads/' . $
     <link rel="icon" type="image/png" href="../assets/images/dgpi_logo.png">
     <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#101C2C">
+    <meta name="author" content="MD. MAHATHE HASAN TUHIN">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="apple-touch-icon" href="../assets/images/pwa-192.png">
@@ -21,7 +22,7 @@ $hasPhoto = ($teacherPhoto !== '' && file_exists(__DIR__ . '/../../uploads/' . $
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../assets/css/teacher_portal.css?v=6">
+    <link rel="stylesheet" href="../assets/css/teacher_portal.css?v=7">
 </head>
 <body class="tp-body <?= $isCiMam ? 'tp-cimam' : '' ?>">
 

@@ -421,9 +421,33 @@ include("includes/header.php");
         border-top-right-radius: 14px;
     }
     @media (max-width: 767.98px) {
-        .tp-cal-wrap { padding: 10px; }
+        .tp-cal-wrap { padding: 8px; }
         #teacherAttendanceCalendar .fc-toolbar-title { font-size: 0.96rem; }
         #teacherAttendanceCalendar .fc-button { padding: 5px 9px; font-size: 0.72rem; }
+        #teacherAttendanceCalendar .fc-daygrid-day-number { font-size: 0.74rem; padding: 3px 5px; }
+        #teacherAttendanceCalendar .fc-day-today .fc-daygrid-day-number { padding: 1px 6px; margin: 3px; }
+        #teacherAttendanceCalendar .fc-daygrid-event {
+            font-size: 0.56rem !important;
+            padding: 2px 2px !important;
+            margin: 2px 1px 0 !important;
+            border-left-width: 2px !important;
+            letter-spacing: -0.2px;
+            border-radius: 5px;
+        }
+        #teacherAttendanceCalendar .fc-daygrid-event .fc-event-main,
+        #teacherAttendanceCalendar .fc-daygrid-event .fc-event-title,
+        #teacherAttendanceCalendar .fc-daygrid-event .fc-event-title-container {
+            white-space: nowrap !important;
+            word-break: normal !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
+    }
+    @media (max-width: 400px) {
+        #teacherAttendanceCalendar .fc-daygrid-event {
+            font-size: 0.5rem !important;
+            padding: 1px 1px !important;
+        }
     }
 </style>
 <script>
@@ -644,18 +668,16 @@ document.addEventListener('DOMContentLoaded', function() {
                         </div>
                         <div class="fw-bold small mb-1"><?= htmlspecialchars($ra['course_name']) ?></div>
                         <div class="small text-muted mb-2">Semester: <?= htmlspecialchars($semFull ?: '-') ?> • Group: <?= htmlspecialchars($ra['section'] ?: '-') ?></div>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div class="d-flex gap-1 flex-wrap">
-                                <span class="badge bg-success">Present: <?= (int)$ra['present_count'] ?></span>
-                                <span class="badge bg-danger">Absent: <?= (int)$ra['absent_count'] ?></span>
-                            </div>
-                            <div class="d-flex gap-1">
-                                <a href="attendance_view.php?id=<?= (int)$ra['id'] ?>" class="btn btn-sm btn-info text-white py-0 px-2"><i class="fa-solid fa-eye"></i></a>
-                                <?php if (!$isCiMam): ?>
-                                    <a href="attendance_edit.php?id=<?= (int)$ra['id'] ?>" class="btn btn-sm btn-warning text-dark py-0 px-2"><i class="fa-solid fa-pen-to-square"></i></a>
-                                <?php endif; ?>
-                                <a href="attendance_pdf.php?id=<?= (int)$ra['id'] ?>" class="btn btn-sm btn-danger py-0 px-2"><i class="fa-solid fa-file-pdf"></i></a>
-                            </div>
+                        <div class="tp-mobile-stats mb-2">
+                            <span class="badge bg-success">Present: <?= (int)$ra['present_count'] ?></span>
+                            <span class="badge bg-danger">Absent: <?= (int)$ra['absent_count'] ?></span>
+                        </div>
+                        <div class="tp-mobile-actions pt-2 border-top">
+                            <a href="attendance_view.php?id=<?= (int)$ra['id'] ?>" class="btn btn-sm btn-info text-white"><i class="fa-solid fa-eye"></i> View</a>
+                            <?php if (!$isCiMam): ?>
+                                <a href="attendance_edit.php?id=<?= (int)$ra['id'] ?>" class="btn btn-sm btn-warning text-dark"><i class="fa-solid fa-pen-to-square"></i> Edit</a>
+                            <?php endif; ?>
+                            <a href="attendance_pdf.php?id=<?= (int)$ra['id'] ?>" class="btn btn-sm btn-danger"><i class="fa-solid fa-file-pdf"></i> PDF</a>
                         </div>
                     </div>
                 </div>

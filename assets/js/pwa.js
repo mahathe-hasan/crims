@@ -1,3 +1,4 @@
+/* CRIMS PWA Controller — Copyright (c) 2026 MD. MAHATHE HASAN TUHIN. All Rights Reserved. */
 (function () {
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {

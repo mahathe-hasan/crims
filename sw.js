@@ -1,10 +1,10 @@
-const CACHE_NAME = 'crims-static-v2';
+const CACHE_NAME = 'crims-static-v4';
 const STATIC_ASSETS = [
   './assets/images/dgpi_logo.png',
   './assets/images/pwa-192.png',
   './assets/images/pwa-512.png',
-  './assets/css/admin.css?v=4',
-  './assets/css/teacher_portal.css?v=6'
+  './assets/css/admin.css?v=5',
+  './assets/css/teacher_portal.css?v=7'
 ];
 
 self.addEventListener('install', (event) => {

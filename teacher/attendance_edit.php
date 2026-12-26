@@ -99,19 +99,23 @@ include("includes/header.php");
                         <label class="form-label text-white-50 small">Course</label>
                         <input type="text" class="form-control bg-secondary text-white border-0" value="<?= htmlspecialchars($session['course_code'] . ' - ' . $session['course_name']) ?>" readonly>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-6 col-md-2">
                         <label class="form-label text-white-50 small">Semester</label>
-                        <input type="text" class="form-control bg-secondary text-white border-0" value="<?= htmlspecialchars($session['semester']) ?>" readonly>
+                        <input type="text" class="form-control bg-secondary text-white border-0" value="<?= htmlspecialchars(crims_format_semester($session['semester'] ?? '')) ?>" readonly>
                     </div>
-                    <div class="col-md-2">
-                        <label class="form-label text-white-50 small">Group & Shift</label>
-                        <input type="text" class="form-control bg-secondary text-white border-0" value="Group <?= htmlspecialchars(($session['section'] ?: '-') . ' • ' . ($session['shift'] ?: '-')) ?>" readonly>
+                    <div class="col-6 col-md-1">
+                        <label class="form-label text-white-50 small">Group</label>
+                        <input type="text" class="form-control bg-secondary text-white border-0" value="<?= htmlspecialchars($session['section'] ?: '-') ?>" readonly>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-6 col-md-1">
+                        <label class="form-label text-white-50 small">Shift</label>
+                        <input type="text" class="form-control bg-secondary text-white border-0" value="<?= htmlspecialchars($session['shift'] ?: '-') ?>" readonly>
+                    </div>
+                    <div class="col-6 col-md-2">
                         <label class="form-label text-white-50 small">Date</label>
                         <input type="date" name="class_date" class="form-control bg-secondary text-white border-0" value="<?= htmlspecialchars($session['class_date']) ?>" required>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-12 col-md-2">
                         <label class="form-label text-white-50 small">Time</label>
                         <input type="time" name="class_time" class="form-control bg-secondary text-white border-0" value="<?= htmlspecialchars($session['class_time']) ?>" required>
                     </div>

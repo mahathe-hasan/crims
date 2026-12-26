@@ -210,6 +210,7 @@ function getCategoryClass($cat) {
 <title>CRIMS Student Portal</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#101C2C">
+<meta name="author" content="MD. MAHATHE HASAN TUHIN">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="../assets/images/pwa-192.png">
 <script src="../assets/js/pwa.js" defer></script>
@@ -998,7 +999,8 @@ $clickHandler = "onclick=\"handleDateClick('{$formattedDate}', {$holidayJson}, {
     </div>
 
     <div class="text-center mt-5 mb-3 text-muted">
-        <small>© <?= date("Y"); ?> CRIMS - Dhaka Government Polytechnic Institute</small>
+        <small class="d-block">© <?= date("Y"); ?> CRIMS - Dhaka Government Polytechnic Institute</small>
+        <small class="d-block mt-1" style="opacity:0.85;">Developed by <span class="text-info fw-semibold">MD. MAHATHE HASAN TUHIN</span></small>
     </div>
 
 </div>

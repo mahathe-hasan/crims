@@ -43,15 +43,15 @@ $jsonEvents = json_encode($events, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT 
 <div class="container-fluid px-2 px-md-3 py-2">
     <div class="card border-0 rounded-4 overflow-hidden adm-cal-card">
         <div class="adm-cal-accent-bar"></div>
-        <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="card-header py-3 px-3 px-md-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div class="d-flex align-items-center gap-2">
-                <span class="d-inline-flex align-items-center justify-content-center rounded-3" style="width:36px;height:36px;background:rgba(39,217,232,0.16);color:#27D9E8;box-shadow:0 0 12px rgba(39,217,232,0.2);">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:36px;height:36px;background:rgba(39,217,232,0.16);color:#27D9E8;box-shadow:0 0 12px rgba(39,217,232,0.2);">
                     <i class="fa-solid fa-calendar-days"></i>
                 </span>
-                <h5 class="fw-bold text-white mb-0">Attendance Calendar</h5>
+                <h5 class="fw-bold text-white mb-0 text-nowrap" style="font-size:1.05rem;">Attendance Calendar</h5>
             </div>
             <a href="../attendance/history.php" class="btn btn-sm btn-outline-primary">
-                <i class="fa-solid fa-clock-rotate-left me-1"></i>Attendance History
+                <i class="fa-solid fa-clock-rotate-left"></i> Attendance History
             </a>
         </div>
         <div class="card-body p-3 p-md-4">

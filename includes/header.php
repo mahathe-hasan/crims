@@ -11,6 +11,7 @@
     <link rel="icon" type="image/png" href="../assets/images/dgpi_logo.png">
     <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#101C2C">
+    <meta name="author" content="MD. MAHATHE HASAN TUHIN">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="apple-touch-icon" href="../assets/images/pwa-192.png">
@@ -32,7 +33,7 @@
         rel="stylesheet">
 
     <!-- Admin CSS -->
-    <link rel="stylesheet" href="../assets/css/admin.css?v=4">
+    <link rel="stylesheet" href="../assets/css/admin.css?v=5">
 
     <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css" rel="stylesheet">
 

@@ -153,6 +153,7 @@ $photoPath = (!empty($photoName) && file_exists("../uploads/" . $photoName))
     <title><?= htmlspecialchars($student['full_name']) ?> | Student Profile</title>
     <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#101C2C">
+    <meta name="author" content="MD. MAHATHE HASAN TUHIN">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="apple-touch-icon" href="../assets/images/pwa-192.png">
     <script src="../assets/js/pwa.js" defer></script>
@@ -652,8 +653,11 @@ $photoPath = (!empty($photoName) && file_exists("../uploads/" . $photoName))
 <!-- ৫. প্রফেশনাল ফুটার -->
 <footer class="pro-footer py-3">
     <div class="container" style="max-width: 1050px;">
-        <small class="text-secondary" style="font-size: 0.75rem;">
+        <small class="text-secondary d-block" style="font-size: 0.75rem;">
             &copy; <?= date('Y') ?> CRIMS - Dhaka Government Polytechnic Institute
+        </small>
+        <small class="text-secondary d-block mt-1" style="font-size: 0.72rem; opacity: 0.85;">
+            Developed by <span class="text-info fw-semibold">MD. MAHATHE HASAN TUHIN</span>
         </small>
     </div>
 </footer>

@@ -141,17 +141,17 @@ include("includes/header.php");
                                 Group: <?= htmlspecialchars($row['section'] ?: '-') ?> •
                                 Teacher: <?= htmlspecialchars($row['teacher_name']) ?>
                             </div>
-                            <div class="d-flex gap-2 mb-3 flex-wrap">
-                                <span class="badge bg-success flex-fill py-2">Present: <?= $p ?></span>
-                                <span class="badge bg-danger flex-fill py-2">Absent: <?= $a ?></span>
-                                <span class="badge bg-info text-dark flex-fill py-2">Attendance: <?= $pct ?>%</span>
+                            <div class="tp-mobile-stats mb-2">
+                                <span class="badge bg-success">Present: <?= $p ?></span>
+                                <span class="badge bg-danger">Absent: <?= $a ?></span>
+                                <span class="badge bg-info text-dark"><?= $pct ?>%</span>
                             </div>
-                            <div class="d-flex gap-2">
-                                <a href="attendance_view.php?id=<?= (int)$row['id'] ?>" class="btn btn-info btn-sm text-white flex-fill"><i class="fa-solid fa-eye me-1"></i>View</a>
+                            <div class="tp-mobile-actions pt-2 border-top">
+                                <a href="attendance_view.php?id=<?= (int)$row['id'] ?>" class="btn btn-info btn-sm text-white"><i class="fa-solid fa-eye"></i> View</a>
                                 <?php if (!$isCiMam): ?>
-                                    <a href="attendance_edit.php?id=<?= (int)$row['id'] ?>" class="btn btn-warning btn-sm text-dark fw-bold flex-fill"><i class="fa-solid fa-pen-to-square me-1"></i>Edit</a>
+                                    <a href="attendance_edit.php?id=<?= (int)$row['id'] ?>" class="btn btn-warning btn-sm text-dark fw-bold"><i class="fa-solid fa-pen-to-square"></i> Edit</a>
                                 <?php endif; ?>
-                                <a href="attendance_pdf.php?id=<?= (int)$row['id'] ?>" class="btn btn-danger btn-sm flex-fill"><i class="fa-solid fa-file-pdf me-1"></i>PDF</a>
+                                <a href="attendance_pdf.php?id=<?= (int)$row['id'] ?>" class="btn btn-danger btn-sm"><i class="fa-solid fa-file-pdf"></i> PDF</a>
                             </div>
                         </div>
                     </div>

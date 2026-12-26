@@ -2,6 +2,7 @@
    CRIMS Executive Dark-Navy & Cyan Theme (Admin Panel)
    Main Background: #101C2C | Sidebar/Cards: #1C3047
    Primary Accent: #27D9E8 | Text: #FFFFFF | Muted: #9FB3C8
+   Copyright (c) 2026 MD. MAHATHE HASAN TUHIN. All Rights Reserved.
 ===================================================== */
 
 :root {
@@ -371,7 +372,7 @@ button.navbar-toggler,
         gap: 10px !important;
     }
 
-    .content .card-header .d-flex.gap-2 {
+    .content .card-header .d-flex.gap-2:has(> .btn) {
         display: grid !important;
         grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
         gap: 8px !important;

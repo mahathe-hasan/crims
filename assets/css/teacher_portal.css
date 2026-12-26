@@ -364,24 +364,44 @@ body.tp-body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
     white-space: nowrap;
     border-radius: 10px;
     font-weight: 600;
 }
 
+.tp-mobile-stats {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+.tp-mobile-stats .badge {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+    padding: 6px 6px;
+    font-size: 0.74rem;
+    border-radius: 8px;
+}
+
+.tp-mobile-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+.tp-mobile-actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 34px;
+    padding: 6px 8px !important;
+    font-size: 0.8rem !important;
+    border-radius: 9px !important;
+}
+
 @media (max-width: 767.98px) {
-    .tp-mobile-card .d-flex.gap-2,
-    .tp-mobile-card .d-flex.gap-1 {
-        display: grid !important;
-        grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
-        gap: 8px !important;
-    }
-    .tp-mobile-card .btn {
-        width: 100%;
-        min-height: 34px;
-        font-size: 0.8rem !important;
-    }
     .tp-body .modal-footer {
         display: flex !important;
         gap: 8px;

@@ -5,19 +5,16 @@
 
     <script>
 function updateClock(){
-
+    const el = document.getElementById('liveClock');
+    if (!el) return;
     const now = new Date();
-
     const options = {
-        hour:'2-digit',
-        minute:'2-digit',
-        second:'2-digit',
-        hour12:true
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
     };
-
-    document.getElementById('liveClock').innerHTML =
-        now.toLocaleTimeString('en-US', options);
-
+    el.textContent = now.toLocaleTimeString('en-US', options);
 }
 
 setInterval(updateClock,1000);
@@ -49,14 +46,6 @@ if(localStorage.getItem("theme")==="dark"){
 function toggleSidebar() {
     document.getElementById("sidebar").classList.toggle("active");
     document.body.classList.toggle("sidebar-open");
-}
-
-// Live Clock Script (যদি আগে থেকে না থাকে)
-if(document.getElementById("liveClock")) {
-    setInterval(() => {
-        const d = new Date();
-        document.getElementById("liveClock").innerHTML = d.toLocaleTimeString();
-    }, 1000);
 }
 
 </script>
