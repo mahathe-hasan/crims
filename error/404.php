@@ -2,8 +2,9 @@
 http_response_code(404);
 header('Cache-Control: no-store, no-cache, must-revalidate');
 $refId = 'ERR-404-' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 6));
-$path  = htmlspecialchars($_SERVER['REQUEST_URI'] ?? '/', ENT_QUOTES, 'UTF-8');
-$short = htmlspecialchars(mb_substr($_SERVER['REQUEST_URI'] ?? '/', 0, 24), ENT_QUOTES, 'UTF-8');
+$path    = htmlspecialchars($_SERVER['REQUEST_URI'] ?? '/', ENT_QUOTES, 'UTF-8');
+$short   = htmlspecialchars(mb_substr($_SERVER['REQUEST_URI'] ?? '/', 0, 24), ENT_QUOTES, 'UTF-8');
+$homeUrl = (strpos($_SERVER['REQUEST_URI'] ?? '', '/crims/') === 0) ? '/crims/public_notice/index.php' : '/public_notice/index.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -111,7 +112,7 @@ section.g{margin-top:2.5rem}
         <h2 class="display">Page not found</h2>
         <p class="lead">The page you requested does not exist on this server. Check the address, head back home, or beat a high score while you're here.</p>
         <div class="btns">
-          <a href="/" class="btn btn-hero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/></svg> Go to homepage</a>
+          <button type="button" class="btn btn-hero" onclick="location.reload()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> Refresh Page</button>
           <button type="button" class="btn btn-glass" onclick="history.back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Go back</button>
         </div>
       </div>
@@ -125,7 +126,7 @@ section.g{margin-top:2.5rem}
       <p class="label mono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg> Mini game · Bug Runner</p>
       <div class="panel game">
         <div class="gbar mono"><span>~/game/bug_runner.exe</span><span>SCORE <b class="neon" id="sc">00000</b> · HI <span id="hi">00000</span></span></div>
-        <canvas id="cv" width="720" height="200" aria-label="Bug runner mini game"></canvas>
+        <canvas id="cv" width="480" height="220" style="min-height:175px;" aria-label="Bug runner mini game"></canvas>
         <div class="ov mono" id="ov">
           <p id="ovT" style="font-size:.875rem;font-weight:600">&gt; Dodge the bugs while you're here</p>
           <p class="muted" style="font-size:.75rem">Press <kbd>Space</kbd> or tap to <span id="ovA">start</span></p>
@@ -137,7 +138,7 @@ section.g{margin-top:2.5rem}
       <div class="cr-in">
         <span class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span>
         <div><p style="font-weight:600">Need assistance?</p>
-        <p class="muted" style="font-size:.875rem">If a link sent you here, please contact your <b>Class CR</b> and share the reference ID.</p></div>
+        <p class="muted" style="font-size:.875rem">If this issue persists, please contact the <b>CRIMS System Administrator</b> and share the reference ID.</p></div>
       </div>
       <button type="button" class="copy mono" id="copy" data-text="<?= $refId ?> — <?= $path ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> <span id="copyLbl"><?= $refId ?></span></button>
     </section>
@@ -154,7 +155,7 @@ copyBtn.addEventListener('click',async()=>{try{await navigator.clipboard.writeTe
 
 // Bug Runner
 (()=>{
-const c=document.getElementById('cv'),ctx=c.getContext('2d'),W=720,H=200,G=170;
+const c=document.getElementById('cv'),ctx=c.getContext('2d'),W=480,H=220,G=186;
 const ov=document.getElementById('ov'),ovT=document.getElementById('ovT'),ovA=document.getElementById('ovA'),sc=document.getElementById('sc'),hiEl=document.getElementById('hi');
 const css=getComputedStyle(document.documentElement),col=v=>css.getPropertyValue(v).trim();
 const pad=n=>String(n).padStart(5,'0');

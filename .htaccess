@@ -1,7 +1,7 @@
 Options -Indexes
 
 # Block access to sensitive files and hidden dotfiles
-<FilesMatch "(^\.|setup_admin\.php|test\.php|db\.php|mail_secret\.php|\.sql$|\.log$|\.bak$|\.env$)">
+<FilesMatch "(^\.|setup_admin\.php|test\.php|db\.php|mail_secret\.php|ai_secret\.php|\.sql$|\.log$|\.bak$|\.env$)">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
@@ -16,8 +16,16 @@ Options -Indexes
     Header always set X-Frame-Options "SAMEORIGIN"
     Header always set X-Content-Type-Options "nosniff"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
-    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    Header always set Permissions-Policy "geolocation=(), microphone=(self), camera=()"
 </IfModule>
+
+# Custom CRIMS Error Pages (works automatically on live root; RewriteRule handles 404 on both XAMPP & live)
+ErrorDocument 400 /error/400.php
+ErrorDocument 401 /error/401.php
+ErrorDocument 403 /error/403.php
+ErrorDocument 404 /error/404.php
+ErrorDocument 500 /error/500.php
+ErrorDocument 503 /error/503.php
 
 # Block common malicious scanners / exploit user agents
 <IfModule mod_rewrite.c>
@@ -27,4 +35,9 @@ Options -Indexes
 
     # Block direct web access to internal directories
     RewriteRule ^(config|database|storage)/ - [F,L]
+
+    # Route non-existent URLs to custom CRIMS 404 page (works on both /crims/ and root /)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ error/404.php [L]
 </IfModule>

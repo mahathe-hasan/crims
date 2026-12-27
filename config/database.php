@@ -26,6 +26,9 @@ try{
 }catch(PDOException $e){
 
     error_log("CRIMS DB Connection Failed: " . $e->getMessage());
+    if (function_exists('crims_render_error')) {
+        crims_render_error(503, false, 'Service temporarily unavailable. Please try again later.');
+    }
     http_response_code(503);
     die("Service temporarily unavailable. Please try again later.");
 

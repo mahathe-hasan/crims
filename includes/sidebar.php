@@ -108,6 +108,10 @@ $isSuper = function_exists('crims_admin_is_super') ? crims_admin_is_super() : tr
             <i class="fa-solid fa-clock-rotate-left"></i>
             <span>Activity Log</span>
         </a>
+        <a href="../admin/ai_analytics.php" class="<?= ($current_page == 'ai_analytics.php') ? 'active' : ''; ?>">
+            <i class="fa-solid fa-robot"></i>
+            <span>AI Analytics</span>
+        </a>
         <?php endif; ?>
     </div>
 

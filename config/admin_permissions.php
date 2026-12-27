@@ -121,7 +121,8 @@ if (!function_exists('crims_detect_admin_route_module')) {
         $base = basename($norm);
 
         if (strpos($norm, '/admin/manage_admins.php') !== false || $base === 'manage_admins.php'
-            || strpos($norm, '/admin/activity_log.php') !== false || $base === 'activity_log.php') {
+            || strpos($norm, '/admin/activity_log.php') !== false || $base === 'activity_log.php'
+            || strpos($norm, '/admin/ai_analytics.php') !== false || $base === 'ai_analytics.php') {
             return '__super_only__';
         }
         if (strpos($norm, '/admin/') !== false) {

@@ -1,0 +1,136 @@
+<?php
+/**
+ * CRIMS AI – Academic Assistant Configuration Loader
+ * Keeps API keys strictly server-side (environment variables or ignored config/ai_secret.php).
+ * Copyright (c) 2026 MD. MAHATHE HASAN TUHIN. All Rights Reserved.
+ */
+
+if (basename($_SERVER['PHP_SELF'] ?? '') === 'ai_config.php') {
+    http_response_code(403);
+    exit('Forbidden');
+}
+
+if (!function_exists('crims_ai_get_config')) {
+    function crims_ai_get_config(): array {
+        $cfg = [
+            'provider'       => 'auto', // 'auto' | 'gemini' | 'groq' | 'openai'
+            'gemini_api_key' => (string)(getenv('CRIMS_GEMINI_API_KEY') ?: ''),
+            'gemini_model'   => (string)(getenv('CRIMS_GEMINI_MODEL') ?: 'gemini-3.5-flash-lite'),
+            'groq_api_key'   => (string)(getenv('CRIMS_GROQ_API_KEY') ?: ''),
+            'groq_model'     => (string)(getenv('CRIMS_GROQ_MODEL') ?: 'openai/gpt-oss-120b'),
+            'openai_api_key' => (string)(getenv('CRIMS_OPENAI_API_KEY') ?: ''),
+            'openai_model'   => (string)(getenv('CRIMS_OPENAI_MODEL') ?: 'gpt-4o-mini'),
+        ];
+
+        $secretFile = __DIR__ . '/ai_secret.php';
+        if (file_exists($secretFile)) {
+            $loaded = include $secretFile;
+            if (is_array($loaded)) {
+                foreach ($cfg as $k => $v) {
+                    if (isset($loaded[$k]) && is_string($loaded[$k]) && trim($loaded[$k]) !== '') {
+                        $cfg[$k] = trim($loaded[$k]);
+                    }
+                }
+            }
+        }
+
+        return $cfg;
+    }
+}
+
+if (!function_exists('crims_ai_settings_file')) {
+    function crims_ai_settings_file(): string {
+        $dir = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'security';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0750, true);
+        }
+        return $dir . DIRECTORY_SEPARATOR . 'ai_settings.json';
+    }
+}
+
+if (!function_exists('crims_ai_get_settings')) {
+    function crims_ai_get_settings(): array {
+        $defaults = [
+            'enabled'         => true,
+            'tone'            => 'love', // 'love' | 'friendly' | 'formal'
+            'welcome_title'   => 'হ্যালো জান! 👋',
+            'welcome_message' => 'আমি তোমার CRIMS AI – Academic Assistant। পরীক্ষা, অ্যাসাইনমেন্ট, জব/সেশনাল, ক্লাস রুটিন বা পড়াশোনার যেকোনো প্রশ্ন করতে পারো!',
+        ];
+        $file = crims_ai_settings_file();
+        if (!file_exists($file)) {
+            return $defaults;
+        }
+        $raw = json_decode((string)@file_get_contents($file), true);
+        if (!is_array($raw)) {
+            return $defaults;
+        }
+        $tone = in_array(($raw['tone'] ?? ''), ['love', 'friendly', 'formal'], true) ? $raw['tone'] : 'love';
+        return [
+            'enabled'         => isset($raw['enabled']) ? (bool)$raw['enabled'] : true,
+            'tone'            => $tone,
+            'welcome_title'   => trim((string)($raw['welcome_title'] ?? '')) ?: $defaults['welcome_title'],
+            'welcome_message' => trim((string)($raw['welcome_message'] ?? '')) ?: $defaults['welcome_message'],
+        ];
+    }
+}
+
+if (!function_exists('crims_ai_save_settings')) {
+    function crims_ai_save_settings(array $settings): bool {
+        $file = crims_ai_settings_file();
+        return @file_put_contents($file, json_encode($settings, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX) !== false;
+    }
+}
+
+if (!function_exists('crims_ai_mask_key')) {
+    function crims_ai_mask_key(string $key): string {
+        $k = trim($key);
+        if ($k === '') return '';
+        $len = strlen($k);
+        if ($len <= 10) return str_repeat('*', $len);
+        return substr($k, 0, 6) . '••••' . substr($k, -4);
+    }
+}
+
+if (!function_exists('crims_ai_save_secret_keys')) {
+    function crims_ai_save_secret_keys(array $updates): bool {
+        $secretFile = __DIR__ . '/ai_secret.php';
+        $current = [
+            'provider'       => 'auto',
+            'gemini_api_key' => '',
+            'gemini_model'   => 'gemini-3.5-flash-lite',
+            'groq_api_key'   => '',
+            'groq_model'     => 'openai/gpt-oss-120b',
+            'openai_api_key' => '',
+            'openai_model'   => 'gpt-4o-mini',
+        ];
+        if (file_exists($secretFile)) {
+            $loaded = include $secretFile;
+            if (is_array($loaded)) {
+                foreach ($current as $k => $v) {
+                    if (isset($loaded[$k]) && is_string($loaded[$k])) {
+                        $current[$k] = $loaded[$k];
+                    }
+                }
+            }
+        }
+
+        if (isset($updates['provider']) && in_array($updates['provider'], ['auto', 'gemini', 'groq', 'openai'], true)) {
+            $current['provider'] = $updates['provider'];
+        }
+        foreach (['gemini_model', 'groq_model', 'openai_model'] as $mk) {
+            if (isset($updates[$mk]) && trim((string)$updates[$mk]) !== '') {
+                $current[$mk] = substr(trim((string)$updates[$mk]), 0, 80);
+            }
+        }
+        foreach (['gemini_api_key', 'groq_api_key', 'openai_api_key'] as $kk) {
+            if (!empty($updates['clear_' . $kk])) {
+                $current[$kk] = '';
+            } elseif (isset($updates[$kk]) && trim((string)$updates[$kk]) !== '') {
+                $current[$kk] = substr(trim((string)$updates[$kk]), 0, 250);
+            }
+        }
+
+        $php = "<?php\n/**\n * CRIMS AI Secret Configuration (Gitignored & .htaccess blocked)\n * Updated via Primary Admin Panel on " . date('Y-m-d H:i:s') . "\n */\nreturn " . var_export($current, true) . ";\n";
+        return @file_put_contents($secretFile, $php, LOCK_EX) !== false;
+    }
+}

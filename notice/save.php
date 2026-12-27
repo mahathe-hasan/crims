@@ -12,22 +12,8 @@ if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['title'])){
     $description = trim($_POST['description']);
     $is_urgent = isset($_POST['is_urgent']) ? 1 : 0;
 
-$stmt = $conn->prepare("INSERT INTO notices (notice_date, category, title, description, is_urgent) VALUES (?, ?, ?, ?, ?)");
-$stmt->execute([$notice_date, $category, $title, $description, $is_urgent]);
-
-    $stmt = $conn->prepare("
-        INSERT INTO notices
-        (title, category, notice_date, description)
-        VALUES
-        (?, ?, ?, ?)
-    ");
-
-    $stmt->execute([
-        $title,
-        $category,
-        $notice_date,
-        $description
-    ]);
+    $stmt = $conn->prepare("INSERT INTO notices (notice_date, category, title, description, is_urgent) VALUES (?, ?, ?, ?, ?)");
+    $stmt->execute([$notice_date, $category, $title, $description, $is_urgent]);
 
     header("Location: index.php?success=1");
     exit();

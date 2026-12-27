@@ -1,7 +1,9 @@
 <?php
 require_once("../config/security.php");
+require_once("../config/ai_config.php");
 crims_validate_request(['GET', 'HEAD'], 16384);
 crims_enforce_rate_limit('public_notice', 120, 60);
+$crimsAiSettings = crims_ai_get_settings();
 
 if (file_exists("../config/database.php")) {
     require_once("../config/database.php");
@@ -39,63 +41,24 @@ if ($month < 1) { $month = 12; $year--; }
 if ($month > 12) { $month = 1; $year++; }
 if ($year < 2000 || $year > 2100) { $year = (int)date("Y"); }
 
-// --- Google Calendar Official Bangladesh Holiday Feed Parser & Cache ---
+// --- Official Institute Holiday Calendar (config/institute_holidays.json) ---
 function getGoogleBangladeshHolidays($year) {
-    $cacheDir = __DIR__ . '/../cache';
-    if (!is_dir($cacheDir)) {
-        @mkdir($cacheDir, 0777, true);
+    $customFile = __DIR__ . '/../config/institute_holidays.json';
+    if (!file_exists($customFile)) {
+        return [];
     }
-    $cacheFile = $cacheDir . "/google_holidays_{$year}.json";
-
-    if (file_exists($cacheFile) && (time() - filemtime($cacheFile)) < 86400 * 30) {
-        $cached = json_decode(file_get_contents($cacheFile), true);
-        if (!empty($cached)) return $cached;
+    $all = json_decode((string)@file_get_contents($customFile), true);
+    if (!is_array($all)) {
+        return [];
     }
-
-    $icsUrl = "https://calendar.google.com/calendar/ical/en.bd%23holiday%40group.v.calendar.google.com/public/basic.ics";
-    
-    $ch = curl_init();
-    curl_setopt($ch, CURLOPT_URL, $icsUrl);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 6);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-    $icsData = curl_exec($ch);
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-
-    $holidays = [];
-    if ($httpCode == 200 && !empty($icsData)) {
-        $events = explode('BEGIN:VEVENT', $icsData);
-        array_shift($events);
-
-        foreach ($events as $event) {
-            $date = '';
-            $summary = '';
-
-            if (preg_match('/DTSTART;VALUE=DATE:([0-9]{8})/', $event, $mDate)) {
-                $d = $mDate[1];
-                $date = substr($d, 0, 4) . '-' . substr($d, 4, 2) . '-' . substr($d, 6, 2);
-            } elseif (preg_match('/DTSTART:([0-9]{8})/', $event, $mDate)) {
-                $d = $mDate[1];
-                $date = substr($d, 0, 4) . '-' . substr($d, 4, 2) . '-' . substr($d, 6, 2);
-            }
-
-            if (preg_match('/SUMMARY:(.*?)[\r\n]/', $event, $mSum)) {
-                $summary = trim(str_replace(['\,', '\;'], [',', ';'], $mSum[1]));
-            }
-
-            if (!empty($date) && !empty($summary)) {
-                $holidays[$date] = $summary;
-            }
-        }
-
-        if (!empty($holidays)) {
-            @file_put_contents($cacheFile, json_encode($holidays));
+    $prefix = (string)(int)$year . '-';
+    $filtered = [];
+    foreach ($all as $dt => $name) {
+        if (is_string($dt) && strpos($dt, $prefix) === 0 && is_string($name) && trim($name) !== '') {
+            $filtered[$dt] = trim($name);
         }
     }
-
-    return $holidays;
+    return $filtered;
 }
 
 $googleHolidays = getGoogleBangladeshHolidays($year);
@@ -214,6 +177,16 @@ function getCategoryClass($cat) {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="../assets/images/pwa-192.png">
 <script src="../assets/js/pwa.js" defer></script>
+<?php if (!empty($crimsAiSettings['enabled'])): ?>
+<script>
+window.CRIMS_AI_CONFIG = <?= json_encode([
+    'welcomeTitle'   => $crimsAiSettings['welcome_title'],
+    'welcomeMessage' => $crimsAiSettings['welcome_message'],
+], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+</script>
+<link rel="stylesheet" href="../assets/css/crims_ai.css?v=3">
+<script src="../assets/js/crims_ai.js?v=9" defer></script>
+<?php endif; ?>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="icon" type="image/png" href="../assets/images/dgpi_logo.png">

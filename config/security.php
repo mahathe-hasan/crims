@@ -19,6 +19,20 @@ ini_set('display_errors', '0');
 ini_set('display_startup_errors', '0');
 ini_set('log_errors', '1');
 
+// Global 500 error page handler across Admin, Teacher, Student Profile & Student Portal
+if (PHP_SAPI !== 'cli') {
+    set_exception_handler(function (Throwable $e): void {
+        error_log('CRIMS Uncaught Exception: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+        $isAjax = (stripos($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') !== false)
+            || (stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== false);
+        if (function_exists('crims_render_error')) {
+            crims_render_error(500, $isAjax, 'Internal server error.');
+        }
+        http_response_code(500);
+        exit('Internal Server Error');
+    });
+}
+
 if (!function_exists('crims_security_dir')) {
     function crims_security_dir(): string {
         $dir = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'security';
@@ -57,7 +71,7 @@ if (!function_exists('crims_send_security_headers')) {
         header('X-Frame-Options: SAMEORIGIN');
         header('X-Content-Type-Options: nosniff');
         header('Referrer-Policy: strict-origin-when-cross-origin');
-        header('Permissions-Policy: geolocation=(), microphone=(), camera=()');
+        header('Permissions-Policy: geolocation=(), microphone=(self), camera=()');
         header('X-XSS-Protection: 1; mode=block');
         header('X-Author: ' . CRIMS_AUTHOR);
         if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
@@ -153,18 +167,31 @@ if (!function_exists('crims_verify_csrf')) {
     }
 }
 
+if (!function_exists('crims_render_error')) {
+    function crims_render_error(int $code, bool $jsonResponse = false, string $jsonMessage = 'Request error'): void {
+        http_response_code($code);
+        if ($jsonResponse) {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['ok' => false, 'error' => $jsonMessage]);
+            exit();
+        }
+        $map = [400 => 400, 401 => 401, 403 => 403, 404 => 404, 405 => 400, 413 => 400, 415 => 400, 429 => 429, 500 => 500, 503 => 503];
+        $pageCode = $map[$code] ?? 500;
+        $errFile = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'error' . DIRECTORY_SEPARATOR . $pageCode . '.php';
+        if (file_exists($errFile)) {
+            include $errFile;
+            exit();
+        }
+        echo htmlspecialchars($jsonMessage, ENT_QUOTES, 'UTF-8');
+        exit();
+    }
+}
+
 if (!function_exists('crims_require_csrf')) {
     function crims_require_csrf(bool $jsonResponse = false): void {
         if (!crims_verify_csrf()) {
             crims_log_security('csrf_failed');
-            http_response_code(403);
-            if ($jsonResponse) {
-                header('Content-Type: application/json; charset=utf-8');
-                echo json_encode(['error' => 'Invalid security token. Please refresh and try again.']);
-            } else {
-                echo 'Invalid or expired security token. Please go back, refresh the page, and try again.';
-            }
-            exit();
+            crims_render_error(403, $jsonResponse, 'Invalid security token. Please refresh and try again.');
         }
     }
 }
@@ -178,27 +205,13 @@ if (!function_exists('crims_validate_request')) {
         $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
         if (!in_array($method, $allowedMethods, true)) {
             crims_log_security('invalid_method', ['method' => $method]);
-            http_response_code(405);
-            if ($jsonResponse) {
-                header('Content-Type: application/json; charset=utf-8');
-                echo json_encode(['error' => 'Method not allowed.']);
-            } else {
-                echo 'Method Not Allowed';
-            }
-            exit();
+            crims_render_error(405, $jsonResponse, 'Method not allowed.');
         }
 
         $contentLength = isset($_SERVER['CONTENT_LENGTH']) ? (int)$_SERVER['CONTENT_LENGTH'] : 0;
         if ($contentLength > $maxBytes) {
             crims_log_security('payload_too_large', ['bytes' => $contentLength]);
-            http_response_code(413);
-            if ($jsonResponse) {
-                header('Content-Type: application/json; charset=utf-8');
-                echo json_encode(['error' => 'Request payload too large.']);
-            } else {
-                echo 'Request Entity Too Large';
-            }
-            exit();
+            crims_render_error(413, $jsonResponse, 'Request payload too large.');
         }
 
         if ($method === 'POST' && $contentLength > 0 && isset($_SERVER['CONTENT_TYPE'])) {
@@ -206,14 +219,7 @@ if (!function_exists('crims_validate_request')) {
             $validTypes = ['application/x-www-form-urlencoded', 'multipart/form-data', 'application/json'];
             if (!in_array($ct, $validTypes, true)) {
                 crims_log_security('invalid_content_type', ['content_type' => $ct]);
-                http_response_code(415);
-                if ($jsonResponse) {
-                    header('Content-Type: application/json; charset=utf-8');
-                    echo json_encode(['error' => 'Unsupported media type.']);
-                } else {
-                    echo 'Unsupported Media Type';
-                }
-                exit();
+                crims_render_error(415, $jsonResponse, 'Unsupported media type.');
             }
         }
     }
@@ -317,7 +323,7 @@ if (!function_exists('crims_enforce_rate_limit')) {
                     'contents' => ''
                 ]);
             } else {
-                echo 'Too many requests. Please wait ' . (int)$res['retry_after'] . ' seconds and try again.';
+                crims_render_error(429, false, 'Too many requests. Please wait ' . (int)$res['retry_after'] . ' seconds and try again.');
             }
             exit();
         }

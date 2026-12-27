@@ -1,34 +1,146 @@
-#CRIMS — Class Record & Information Management System (DGP - CST Department)
+================================================================================
+  CRIMS Pro — Class Record & Information Management System
+  Dhaka Government Polytechnic Institute (DGPI)
+  Department of Computer Science & Technology (CST)
+================================================================================
 
-**CRIMS** হলো **Dhaka Government Polytechnic Institute (DGP)**-এর **Computer Science & Technology (CST)** ডিপার্টমেন্টের ক্লাস, শিক্ষার্থী এবং একাডেমিক কার্যক্রম সহজে পরিচালনা করার জন্য তৈরি একটি ওয়েব-ভিত্তিক ম্যানেজমেন্ট সিস্টেম।
+Live Portal : https://crimsdgpi.infinityfreeapp.com
+Version     : 2.0 (CRIMS Pro)
+Author      : MD. MAHATHE HASAN TUHIN
+License     : Proprietary — All Rights Reserved (See LICENSE)
 
-🌐 **Live Demo:** [crimsdgpi.infinityfreeapp.com](http://crimsdgpi.infinityfreeapp.com)
+--------------------------------------------------------------------------------
+1. OVERVIEW
+--------------------------------------------------------------------------------
+CRIMS Pro (Class Record & Information Management System) is a full-featured,
+security-hardened web platform built for the Computer Science & Technology (CST)
+Department of Dhaka Government Polytechnic Institute (DGPI).
 
----
+It unifies four dedicated portals on a single shared MySQL database with a
+responsive Executive Dark-Navy & Cyan UI (#101C2C / #1C3047 / #27D9E8) and
+Progressive Web App (PWA) mobile installation support:
 
-## ✨ Key Modules & Features
+  1. Admin Panel             (/auth/login.php -> /admin/dashboard.php)
+  2. Teacher Portal          (/teacher/login.php -> /teacher/dashboard.php)
+  3. Student Profile Portal  (/student_profile/login.php)
+  4. Public Student Portal   (/public_notice/index.php) + CRIMS AI Assistant
 
-### 1. Admin Dashboard & Management
-* **Live Overview Cards:** মোট শিক্ষার্থী, আজকের উপস্থিত ও অনুপস্থিত সংখ্যা এবং বর্তমান অ্যাটেনডেন্স রেট (%) এক নজরে দেখার সুবিধা।
-* **Quick Actions:** দ্রুত নতুন শিক্ষার্থী যুক্ত করা (`Add Student`), উপস্থিতি নেওয়া (`Take Attendance`), অ্যাটেনডেন্স হিস্ট্রি দেখা (`Attendance History`) এবং রিপোর্ট তৈরি (`Reports`) করার শর্টকাট।
-* **Recent Attendance Log:** কোর্স, সেমিস্টার, তারিখ ও শিক্ষকের নামসহ সাম্প্রতিক উপস্থিতির তালিকা।
-* **Full Academic Navigation:** Students, Attendance, Reports, Notice, Routine, Job / Sessional, Student History, Attendance % এবং Manage GPA মডিউল।
+--------------------------------------------------------------------------------
+2. CORE MODULES & FEATURES
+--------------------------------------------------------------------------------
 
-### 2. Student Portal & Calendar View
-* **Interactive Monthly Calendar:** মাসভিত্তিক ক্যালেন্ডার ভিউ ও তারিখভিত্তিক একাডেমিক কার্যক্রম ট্র্যাকিং।
-* **Daily Summary:** আজকের নোটিশ (`Today Notice`) এবং আজকের ক্লাসের সংখ্যা (`Today's Classes`) প্রদর্শন।
+[A] Admin Panel & Stealth Role-Based Access Control (RBAC)
+  - Executive Dashboard     : Live KPIs (Total Students, Present/Absent Today,
+                              Attendance Rate %), Quick Actions, Recent History,
+                              and FullCalendar Attendance Calendar.
+  - Student Management      : Add, Edit, View, Delete, Search, Individual Info
+                              PDF, Individual Attendance PDF, Full Student List
+                              PDF, and Bulk Semester Promotion (Primary Admin).
+  - Attendance Management   : Roll search + live Present/Absent/Total counter,
+                              Attendance History, Edit/Delete, Session PDF, and
+                              Monthly Register Matrix PDF (Date x Student).
+  - Academic Operations     : Notice Management, Class Routine Management,
+                              Practical Job / Sessional / Assignment Tasks,
+                              Student History, Overall Attendance %, and GPA.
+  - Teacher Management      : Create/Edit/Disable/Delete Teacher accounts with
+                              Custom Designation, Profile Photo, and 4 access
+                              modes (Single Subject, Multiple Subjects, All
+                              Subjects, Academic Monitor View-Only).
+  - Admin Access (Stealth)  : Primary Admin can create delegated admin accounts
+                              with granular View/Add/Edit/Delete permissions.
+                              Delegated admins see only their permitted modules.
+  - Sub-Admin Activity Log  : Complete audit trail of delegated admin logins,
+                              views, saves, edits, deletes, and PDF exports
+                              with bulk select & delete (Primary Admin only).
+  - CRIMS AI Analytics      : Anonymous question trends, On/Off switch, Tone
+                              control (Love / Friendly / Formal), Custom Welcome
+                              Message, Custom AI Knowledge & Links manager, and
+                              secure server-side API Key configuration.
 
-### 3. Student Profile Login
-* ডিপার্টমেন্টের শিক্ষার্থীদের নিজস্ব প্রোফাইল ও একাডেমিক তথ্যে প্রবেশের জন্য ডেডিকেটেড লগইন পোর্টাল।
+[B] Teacher Portal & Academic Monitor (View-Only)
+  - Shared Attendance Sync  : Uses the exact same attendance tables as Admin.
+  - Subject-Scoped Access   : Teachers only access, take, edit, and export PDFs
+                              for their assigned subjects (server-side enforced).
+  - Academic Monitor Mode   : Read-only department-wide monitoring dashboard,
+                              teacher-wise class summary, student reports, and
+                              PDF exports with all write operations blocked.
+  - Interactive Tools       : Subject-code Attendance Calendar, Assigned Routine,
+                              Zero-Present Student Filter, Individual & Monthly
+                              Register PDFs, Profile & Password Change.
 
----
+[C] Public Student Portal & CRIMS AI – Academic Assistant
+  - Interactive Calendar    : Monthly academic calendar with official institute
+                              holidays (config/institute_holidays.json), Exam
+                              Countdown Banner, Daily Routine, and Job/Sessional
+                              task viewer.
+  - CRIMS AI Assistant      : Public no-login AI assistant supporting Bangla,
+                              Banglish, English & multi-language queries:
+                              * 2-step numbered Exam & Notice detail flow
+                              * Subject-wise Job / Sessional / Assignment lookup
+                              * Smart Next Class (Asia/Dhaka) & Class Routine
+                              * Official Institute Holiday awareness
+                              * Exam Study Planner, Practice Quiz & Code Blocks
+                                with Copy Code, Voice Input & Full-Screen Mode
+                              * Multi-provider AI (Google Gemini, Groq, OpenAI)
+                                with Built-in Local Fallback
+                              * Strictly isolated to public academic tables only
 
-## 🛠️ Tech Stack
+[D] Student Profile Portal
+  - Dedicated student login (Roll + Password/Registration) showing personal
+    academic info, subject-wise & overall attendance progress, semester GPA /
+    CGPA summary, and self-service password change.
 
-* **Frontend:** HTML5, CSS3, JavaScript, Bootstrap
-* **Backend:** PHP
-* **Database:** MySQL
-* **Local Server & Hosting:** XAMPP (Apache, PHP, MySQL)
+[E] Progressive Web App (PWA)
+  - Dedicated manifest.json & public_notice/manifest.json + network-first sw.js
+    allowing Android, iPhone, and Desktop users to install CRIMS like a native
+    app without caching sensitive session pages.
 
-Developer: Md. Mahathe Hasan Tuhin
+--------------------------------------------------------------------------------
+3. SECURITY ARCHITECTURE
+--------------------------------------------------------------------------------
+  - Prepared Statements     : PDO with ATTR_EMULATE_PREPARES = false everywhere.
+  - CSRF Protection         : Token validation on all forms & delete endpoints.
+  - Brute-Force & Anti-Bot  : Sliding-window rate limiting, honeypot fields,
+                              progressive delays, and temporary login lockouts.
+  - Session Isolation       : Strict role separation between Admin, Teacher,
+                              and Student sessions; HttpOnly & SameSite=Lax.
+  - File & Directory Guards : .htaccess blocks config/, database/, storage/,
+                              .sql/.log/.env/secret files, and disables PHP
+                              execution inside uploads/.
+  - Secret Isolation        : API keys live strictly in gitignored server-side
+                              config/ai_secret.php (never exposed to frontend).
 
+--------------------------------------------------------------------------------
+4. TECH STACK
+--------------------------------------------------------------------------------
+  - Backend   : PHP 8.x (PDO)
+  - Database  : MySQL / MariaDB (UTF-8mb4)
+  - Frontend  : HTML5, CSS3, Bootstrap 5, JavaScript (ES6), Font Awesome 6,
+                FullCalendar 6
+  - PDF Engine: FPDF
+  - AI Engine : Google Gemini API / Groq API / OpenAI API + Local Fallback
+  - Server    : Apache (XAMPP / cPanel / InfinityFree)
+
+--------------------------------------------------------------------------------
+5. INSTALLATION & LIVE DEPLOYMENT
+--------------------------------------------------------------------------------
+  1. Upload project files to your web root (htdocs / public_html).
+  2. Configure database credentials in `config/database.php`.
+  3. Import additive SQL migrations (if upgrading an existing database) via
+     phpMyAdmin — these never modify or delete existing records:
+       - database/migration_teacher_portal.sql
+       - database/migration_admin_access.sql
+       - database/migration_admin_activity.sql
+  4. Configure AI API keys either via:
+       - Admin Panel -> AI Analytics -> Manage API Keys (Primary Admin), OR
+       - Copy `config/ai_secret.example.php` to `config/ai_secret.php` and add
+         your Gemini / Groq / OpenAI API key.
+  5. Ensure `storage/` and `uploads/` directories are writable by PHP.
+
+--------------------------------------------------------------------------------
+6. COPYRIGHT & LICENSE
+--------------------------------------------------------------------------------
+Copyright (c) 2026 MD. MAHATHE HASAN TUHIN. All Rights Reserved.
+Unauthorized copying, modification, rebranding, or redistribution without prior
+written permission from the author is strictly prohibited. See `LICENSE`.
+================================================================================

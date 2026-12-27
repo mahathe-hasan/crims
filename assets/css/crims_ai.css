@@ -1,0 +1,455 @@
+/* CRIMS AI – Academic Assistant Chat UI
+ * Copyright (c) 2026 MD. MAHATHE HASAN TUHIN. All Rights Reserved.
+ */
+
+.crims-ai-fab {
+    position: fixed;
+    right: 22px;
+    bottom: 24px;
+    z-index: 1060;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(39, 217, 232, 0.55);
+    background: linear-gradient(135deg, #1C3047 0%, #101C2C 100%);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 16px rgba(39, 217, 232, 0.28);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.crims-ai-fab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52), 0 0 22px rgba(39, 217, 232, 0.42);
+}
+
+.crims-ai-fab-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #27D9E8;
+    color: #101C2C;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+}
+
+.crims-ai-panel {
+    position: fixed;
+    right: 22px;
+    bottom: 84px;
+    width: 390px;
+    max-width: calc(100vw - 24px);
+    height: 560px;
+    max-height: calc(100vh - 110px);
+    z-index: 1070;
+    display: none;
+    flex-direction: column;
+    background: #101C2C;
+    border: 1px solid rgba(39, 217, 232, 0.34);
+    border-radius: 20px;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+    font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, sans-serif;
+}
+
+.crims-ai-panel.open {
+    display: flex;
+    animation: crimsAiPop 0.22s ease-out;
+}
+
+@keyframes crimsAiPop {
+    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.crims-ai-head {
+    background: linear-gradient(135deg, #1C3047 0%, #142438 100%);
+    border-bottom: 1px solid rgba(39, 217, 232, 0.22);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.crims-ai-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.crims-ai-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: rgba(39, 217, 232, 0.16);
+    border: 1px solid rgba(39, 217, 232, 0.45);
+    color: #27D9E8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.crims-ai-title {
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 0.9rem;
+    line-height: 1.15;
+}
+
+.crims-ai-sub {
+    color: #9FB3C8;
+    font-size: 0.72rem;
+}
+
+.crims-ai-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.crims-ai-icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid rgba(159, 179, 200, 0.22);
+    background: rgba(16, 28, 44, 0.65);
+    color: #9FB3C8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.15s ease;
+}
+
+.crims-ai-icon-btn:hover {
+    color: #27D9E8;
+    border-color: rgba(39, 217, 232, 0.5);
+}
+
+.crims-ai-messages {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scroll-behavior: smooth;
+}
+
+.crims-ai-welcome {
+    background: rgba(28, 48, 71, 0.65);
+    border: 1px solid rgba(39, 217, 232, 0.22);
+    border-radius: 14px;
+    padding: 12px 13px;
+    color: #E2E8F0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.crims-ai-quick-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.crims-ai-chip {
+    background: #101C2C;
+    color: #27D9E8;
+    border: 1px solid rgba(39, 217, 232, 0.38);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.crims-ai-chip:hover {
+    background: #27D9E8;
+    color: #101C2C;
+}
+
+.crims-ai-row {
+    display: flex;
+    flex-direction: column;
+    max-width: 88%;
+}
+
+.crims-ai-row.user {
+    align-self: flex-end;
+    align-items: flex-end;
+}
+
+.crims-ai-row.assistant {
+    align-self: flex-start;
+    align-items: flex-start;
+}
+
+.crims-ai-bubble {
+    padding: 10px 13px;
+    border-radius: 14px;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    word-break: break-word;
+}
+
+.crims-ai-row.user .crims-ai-bubble {
+    background: #27D9E8;
+    color: #101C2C;
+    font-weight: 600;
+    border-bottom-right-radius: 4px;
+}
+
+.crims-ai-row.assistant .crims-ai-bubble {
+    background: #1C3047;
+    color: #FFFFFF;
+    border: 1px solid rgba(159, 179, 200, 0.18);
+    border-bottom-left-radius: 4px;
+}
+
+.crims-ai-bubble code {
+    background: rgba(16, 28, 44, 0.85);
+    color: #27D9E8;
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-size: 0.8rem;
+}
+
+.crims-ai-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    font-size: 0.68rem;
+    color: #9FB3C8;
+}
+
+.crims-ai-copy-btn {
+    background: transparent;
+    border: none;
+    color: #9FB3C8;
+    cursor: pointer;
+    padding: 0 4px;
+    font-size: 0.72rem;
+}
+
+.crims-ai-copy-btn:hover {
+    color: #27D9E8;
+}
+
+.crims-ai-typing {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 2px;
+}
+
+.crims-ai-typing span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #27D9E8;
+    animation: crimsAiBounce 1.1s infinite ease-in-out;
+}
+
+.crims-ai-typing span:nth-child(2) { animation-delay: 0.16s; }
+.crims-ai-typing span:nth-child(3) { animation-delay: 0.32s; }
+
+@keyframes crimsAiBounce {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.45; }
+    40% { transform: scale(1); opacity: 1; }
+}
+
+.crims-ai-input-bar {
+    background: #1C3047;
+    border-top: 1px solid rgba(159, 179, 200, 0.16);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.crims-ai-input {
+    flex: 1 1 auto;
+    background: #101C2C;
+    color: #FFFFFF;
+    border: 1px solid rgba(159, 179, 200, 0.22);
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 0.84rem;
+    outline: none;
+}
+
+.crims-ai-input:focus {
+    border-color: #27D9E8;
+}
+
+.crims-ai-input::placeholder {
+    color: #9FB3C8;
+    opacity: 0.75;
+}
+
+.crims-ai-send {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    border: none;
+    background: #27D9E8;
+    color: #101C2C;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.92rem;
+    flex-shrink: 0;
+    transition: opacity 0.15s ease;
+}
+
+.crims-ai-send:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.crims-ai-mic {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    border: 1px solid rgba(39, 217, 232, 0.35);
+    background: #101C2C;
+    color: #27D9E8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.92rem;
+    flex-shrink: 0;
+    transition: all 0.18s ease;
+}
+
+.crims-ai-mic:hover {
+    background: rgba(39, 217, 232, 0.14);
+}
+
+.crims-ai-mic.listening {
+    background: #ef4444;
+    border-color: #ef4444;
+    color: #FFFFFF;
+    animation: crimsMicPulse 1.1s infinite;
+}
+
+@keyframes crimsMicPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
+    70%  { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+/* Full-Screen / Expand Mode */
+.crims-ai-panel.expanded {
+    top: 16px;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    border-radius: 18px;
+}
+
+.crims-ai-panel.expanded .crims-ai-row {
+    max-width: 78%;
+}
+
+/* Styled Code Block + Copy Code Button */
+.crims-ai-code-block {
+    margin: 8px 0;
+    border-radius: 11px;
+    overflow: hidden;
+    background: #0a121e;
+    border: 1px solid rgba(39, 217, 232, 0.25);
+}
+
+.crims-ai-code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 10px;
+    background: #142235;
+    border-bottom: 1px solid rgba(159, 179, 200, 0.14);
+}
+
+.crims-ai-code-lang {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #27D9E8;
+}
+
+.crims-ai-code-copy {
+    background: rgba(39, 217, 232, 0.14);
+    color: #27D9E8;
+    border: 1px solid rgba(39, 217, 232, 0.35);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s ease;
+}
+
+.crims-ai-code-copy:hover {
+    background: #27D9E8;
+    color: #101C2C;
+}
+
+.crims-ai-code-pre {
+    margin: 0;
+    padding: 10px 12px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: #e2e8f0;
+    white-space: pre;
+}
+
+.crims-ai-code-pre code {
+    background: transparent !important;
+    color: inherit !important;
+    padding: 0 !important;
+    font-size: inherit !important;
+}
+
+@media (max-width: 767.98px) {
+    .crims-ai-fab {
+        right: 14px;
+        bottom: 74px;
+        padding: 10px 14px;
+        font-size: 0.82rem;
+    }
+    .crims-ai-panel {
+        right: 10px;
+        left: 10px;
+        bottom: 72px;
+        width: auto;
+        max-width: none;
+        height: 72vh;
+        max-height: calc(100vh - 96px);
+    }
+}
