@@ -6,7 +6,7 @@
     const LEGACY_KEY = 'crims_ai_chat_history_v1';
     const MEMORY_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
     const MAX_MEMORY_ITEMS = 60;
-    const API_URL = 'ai_chat.php';
+    const API_URL = 'assistant_api.php';
 
     let visibleChat = []; // Starts empty on every page reload/re-open
     let memory = [];      // Persistent 30-day hidden memory (never wiped on reload/reset)
@@ -253,27 +253,46 @@
             showTyping();
 
             try {
+                const formBody = new URLSearchParams();
+                formBody.set('payload', JSON.stringify({ message: msg, history: priorHistory }));
                 const res = await fetch(API_URL, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ message: msg, history: priorHistory })
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                        'Accept': 'application/json'
+                    },
+                    body: formBody.toString()
                 });
-                const data = await res.json();
+                const rawText = await res.text();
+                let data = null;
+                try {
+                    data = JSON.parse(rawText);
+                } catch (_) {
+                    console.warn('CRIMS AI non-JSON response:', res.status, rawText.slice(0, 200));
+                }
                 hideTyping();
-                if (data && data.silent === true) {
+                if (!data) {
+                    const errReply = 'দুঃখিত জান, সার্ভারের সাথে সংযোগ করতে সমস্যা হয়েছে (Code ' + res.status + ')। একটু পর আবার চেষ্টা করো।';
+                    visibleChat.push({ role: 'assistant', content: errReply, time: nowTime });
+                    appendBubble('assistant', errReply, nowTime);
+                    return;
+                }
+                if (data.silent === true) {
                     // Silent ignore for abusive / 18+ messages — no AI reply shown
                     return;
                 }
-                const replyText = (data && data.reply)
+                const replyText = data.reply
                     ? String(data.reply)
                     : 'দুঃখিত জান, এখন উত্তর তৈরি করতে সমস্যা হচ্ছে। একটু পর আবার চেষ্টা করো।';
-                const replyTime = (data && data.time) ? data.time : nowTime;
+                const replyTime = data.time ? data.time : nowTime;
                 visibleChat.push({ role: 'assistant', content: replyText, time: replyTime });
                 memory.push({ role: 'assistant', content: replyText, ts: Date.now() });
                 saveMemory();
                 appendBubble('assistant', replyText, replyTime);
-            } catch (_) {
+            } catch (err) {
                 hideTyping();
+                console.warn('CRIMS AI fetch error:', err);
                 const errReply = 'দুঃখিত জান, সার্ভারের সাথে সংযোগ করতে সমস্যা হয়েছে। একটু পর আবার চেষ্টা করো।';
                 visibleChat.push({ role: 'assistant', content: errReply, time: nowTime });
                 appendBubble('assistant', errReply, nowTime);

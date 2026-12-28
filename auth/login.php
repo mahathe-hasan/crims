@@ -85,7 +85,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Login | CRIMS - DGPI</title>
     <link rel="icon" type="image/png" href="../assets/images/dgpi_logo.png">
-    <link rel="manifest" href="../manifest.json">
+    <link rel="manifest" href="../manifest.json" crossorigin="use-credentials">
     <meta name="theme-color" content="#101C2C">
     <meta name="author" content="MD. MAHATHE HASAN TUHIN">
     <meta name="apple-mobile-web-app-capable" content="yes">

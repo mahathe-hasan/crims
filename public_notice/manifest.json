@@ -1,9 +1,10 @@
 {
+  "id": "./index.php",
   "name": "CRIMS Student Portal - DGPI",
   "short_name": "CRIMS Portal",
   "description": "CRIMS Public Notice, Class Routine & Practical Portal for DGPI CST Students",
   "start_url": "./index.php",
-  "scope": "../",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#101C2C",
@@ -13,13 +14,25 @@
       "src": "../assets/images/pwa-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/images/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "../assets/images/pwa-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/images/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

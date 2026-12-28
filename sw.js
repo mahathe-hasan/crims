@@ -1,4 +1,4 @@
-const CACHE_NAME = 'crims-static-v6';
+const CACHE_NAME = 'crims-static-v7';
 const STATIC_ASSETS = [
   './assets/images/dgpi_logo.png',
   './assets/images/pwa-192.png',

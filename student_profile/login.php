@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="icon" type="image/png" href="../assets/images/dgpi_logo.png">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="manifest" href="../manifest.json">
+    <link rel="manifest" href="../manifest.json" crossorigin="use-credentials">
     <meta name="theme-color" content="#101C2C">
     <meta name="author" content="MD. MAHATHE HASAN TUHIN">
     <meta name="apple-mobile-web-app-capable" content="yes">

@@ -177,7 +177,7 @@ function getCategoryClass($cat) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CRIMS Student Portal</title>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json" crossorigin="use-credentials">
 <meta name="theme-color" content="#101C2C">
 <meta name="author" content="MD. MAHATHE HASAN TUHIN">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -191,7 +191,7 @@ window.CRIMS_AI_CONFIG = <?= json_encode([
 ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
 </script>
 <link rel="stylesheet" href="../assets/css/crims_ai.css?v=5">
-<script src="../assets/js/crims_ai.js?v=10" defer></script>
+<script src="../assets/js/crims_ai.js?v=12" defer></script>
 <?php endif; ?>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">

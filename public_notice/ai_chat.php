@@ -48,9 +48,18 @@ function crims_ai_json(array $payload, int $status = 200): void {
     exit();
 }
 
-// Parse & validate JSON input
-$rawBody = file_get_contents('php://input');
-$input = json_decode((string)$rawBody, true);
+// Parse & validate input (supports both form-urlencoded `payload` for strict WAF hosts like InfinityFree AND raw JSON)
+if (isset($_POST['payload']) && is_string($_POST['payload'])) {
+    $input = json_decode($_POST['payload'], true);
+} elseif (isset($_POST['message'])) {
+    $input = [
+        'message' => (string)$_POST['message'],
+        'history' => isset($_POST['history']) ? json_decode((string)$_POST['history'], true) : [],
+    ];
+} else {
+    $rawBody = file_get_contents('php://input');
+    $input = json_decode((string)$rawBody, true);
+}
 if (!is_array($input)) {
     crims_ai_json(['ok' => false, 'reply' => 'Invalid request format.'], 400);
 }
@@ -642,7 +651,7 @@ function crims_ai_should_research(string $msg): bool {
 }
 
 function crims_ai_web_research(string $query, string $langStyle): string {
-    if (!function_exists('curl_init') || !crims_ai_should_research($query)) {
+    if (!function_exists('curl_init') || !function_exists('curl_multi_init') || !crims_ai_should_research($query)) {
         return '';
     }
     // Strip conversational filler to get a clean search query
@@ -873,8 +882,8 @@ function crims_ai_http_post(string $url, array $headers, array $body): ?array {
     curl_setopt_array($ch, [
         CURLOPT_POST           => true,
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT        => 18,
-        CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_TIMEOUT        => 8,
+        CURLOPT_CONNECTTIMEOUT => 4,
         CURLOPT_HTTPHEADER     => $headers,
         CURLOPT_POSTFIELDS     => json_encode($body, JSON_UNESCAPED_UNICODE),
     ]);
@@ -1262,7 +1271,18 @@ function crims_ai_local_fallback(string $message, array $d, string $lang, array 
         return trim($out);
     }
 
-    // 6. Common general CS study fallback
+    // 6. Friendly greetings fallback (works even if external LLM is unreachable)
+    if (preg_match('/^(hi|hello|hey|assalamu|salam|হাই|হ্যালো|সালাম|কেমন আছো|kemon acho|kmn aso|how are you)/iu', $q)) {
+        if ($isBanglish) {
+            return "Hi jan! Ami bhalo achi, tumi kemon acho? Bolo, ajke CRIMS Student Portal theke tomar ki lagbe — notice, routine, exam, naki book list?";
+        }
+        if ($isEn) {
+            return "Hi jan! I'm doing great, how are you? Ask me anything about CRIMS Student Portal — notices, exams, class routine, job/sessional tasks, or book list!";
+        }
+        return "হাই জান! আমি ভালো আছি, তুমি কেমন আছো? বলো, আজকে CRIMS Student Portal থেকে তোমার কী জানতে হবে — নোটিশ, রুটিন, পরীক্ষা নাকি বুক লিস্ট?";
+    }
+
+    // 7. Common general CS study fallback
     if (preg_match('/\bhtml\b/i', $q)) {
         return "হ্যাঁ জান! **HTML (HyperText Markup Language)** হলো ওয়েব পেজ তৈরির মূল ভাষা। এটি দিয়ে ওয়েবসাইটের কাঠামো (যেমন: হেডিং `<h1>`, প্যারাগ্রাফ `<p>`, লিংক `<a>`, ছবি `<img>`) তৈরি করা হয়।";
     }
