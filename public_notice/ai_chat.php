@@ -60,10 +60,10 @@ if ($message === '' || mb_strlen($message) > 800) {
     crims_ai_json(['ok' => false, 'reply' => 'জান, অনুগ্রহ করে ১ থেকে ৮০০ অক্ষরের মধ্যে তোমার প্রশ্নটা লিখো।'], 400);
 }
 
-// Sanitize short conversation history (max 6 prior turns)
+// Sanitize short conversation memory (up to 10 recent turns from user's 30-day browser memory)
 $rawHistory = is_array($input['history'] ?? null) ? $input['history'] : [];
 $history = [];
-foreach (array_slice($rawHistory, -6) as $turn) {
+foreach (array_slice($rawHistory, -10) as $turn) {
     if (!is_array($turn)) continue;
     $role = (($turn['role'] ?? '') === 'assistant') ? 'assistant' : 'user';
     $text = trim((string)($turn['content'] ?? ''));
@@ -72,20 +72,78 @@ foreach (array_slice($rawHistory, -6) as $turn) {
     }
 }
 
-// Detect script/language style (Bangla script vs Banglish vs English/Other)
+// Detect script/language style (Bangla script vs Bangladeshi Banglish/typos vs English/Other)
 function crims_ai_detect_lang(string $text): string {
     if (preg_match('/[\x{0980}-\x{09FF}]/u', $text)) {
         return 'bn';
     }
-    if (preg_match('/\b(ajke|aj|kalke|kal|samne|porikkha|porikha|porika|porikaa|rutin|notis|sokol|sob|ki|kobe|koytay|koyta|ache|ase|tumi|ami|amar|tomar|kono|sessional|sesonal|asainment|assingment|bujhiye|bolo|kemon|hobe|dao|deo|de|lagbe|bistarito|detels|kothay|valo|na|ha|haa|jan|gaan|kor|koro|thakle|jiggesh|bebohar|sundor|link\s*dao|link\s*deo|class\s*kobe|exam\s*kobe)\b/i', $text)) {
+    $clean = mb_strtolower(trim($text), 'UTF-8');
+
+    // Comprehensive Bangladeshi Banglish words, regional forms, SMS shorthand & academic/common typos
+    $banglishRegex = '/\b('
+        // Pronouns & people
+        . 'ami|amii|amr|amar|amader|amra|tumi|tmi|tmr|tomar|tomader|tomra|tui|tor|apni|apnar|apnara|ora|tara|uni|tini|tader|'
+        . 'jan|jaan|janu|jaanu|babu|sona|shona|bondhu|bondu|bhai|vai|vaia|bhaiya|apu|dost|mama|sirr|medam|madm|'
+        // Question words & typos
+        . 'ki|kii|kiii|kobe|kobr|kbe|kob|koba|koby|koyta|koytay|koita|koitay|kotay|koto|kto|kothay|kothai|kothe|kotha|koi|koy|keno|kano|kan|kn|kemne|kmne|kamne|kemon|kmn|kamn|kamon|kemn|kibhabe|kibabe|kivabe|kibab|kon|kono|kno|koko|kokhon|kkhn|kokhn|kake|kew|keo|'
+        // Time & days & typos
+        . 'aj|aaj|ajke|aajke|ajk|ajka|kalke|kalk|kal|klk|klke|agami|agamikal|agamee|agamy|gotokal|gatokal|gotokl|porshu|porsu|porso|parso|samne|shamne|smne|samner|shamner|ekhon|akon|akhon|ekhn|akhn|pore|porer|aage|agey|din|rat|raat|sokal|shokal|dupur|bikal|bikel|sondha|shondha|somoy|shomoy|smy|tarikh|tarik|tarike|tarikhe|mash|mas|mashe|mase|masher|maser|bochor|bosor|bochore|bosore|shoptaho|soptaho|sopta|shoptah|'
+        . 'shonibar|sonibar|robibar|robbar|shombar|sombar|mongolbar|budhbar|budbar|brihospotibar|bisudbar|brihospoti|shukrobar|sukrobar|'
+        // Academic & portal Banglish / polytechnic common typos
+        . 'porikkha|porikha|porika|porikaa|porikhaa|porikkh|porikh|parikkha|parikha|parika|xm|xam|exm|exms|exzam|egzam|ikjam|ekjam|'
+        . 'midd|mide|midtram|midturm|midtrm|fainal|finl|fynal|semister|semistar|semestar|semstr|kuij|kuiiz|kuj|kwiz|quij|quz|clastest|clstest|vaiva|baiba|viba|biba|biva|'
+        . 'rutin|rotin|ruten|routin|routne|rutein|notis|notish|notich|notic|notise|noties|notics|notishh|'
+        . 'sesonal|seshonal|seshnal|sesnl|sessonal|sasonal|seshonel|'
+        . 'asainment|asainmnt|asignment|assingment|assinment|asaynment|asayment|asiment|asinment|assainment|asainmet|'
+        . 'paktikal|prektikal|praktikal|prectical|practikal|prectikal|prktikl|jobshit|jobsit|jbsheet|'
+        . 'presentetion|prezentation|prejenteson|prejentation|presntation|prsentation|prsntsn|'
+        . 'lebreport|reprt|riport|ripot|joma|jomaa|submt|sabmit|samit|dedlain|dedline|deadlin|lastdet|'
+        . 'cls|clss|klas|klass|kls|priod|peroid|piriod|pirod|periyod|rum|tichar|techer|ticher|techar|tecar|'
+        . 'grup|groop|grop|shipt|sift|shft|seksan|sekson|saction|subjekt|sabject|sabjekt|subjct|sbject|kors|corse|'
+        . 'sylabus|silabus|silebas|silabas|sylabush|sajeshon|sajeshan|sajeson|sajetion|sajestion|sagestion|sajeshn|nots|noot|shitt|boi|boii|booklist|buklist|boilist|kredit|credt|theori|thiori|driv|draiv|draib|drib|lnk|lingk|'
+        . 'bistarito|bistrito|bistarto|bistari|detels|ditels|ditails|detils|detals|dtls|tottho|totho|inpo|infoo|'
+        . 'suru|shuru|sro|shro|sru|sesh|shesh|ses|sheshh|bondo|bondho|bondh|bndho|bndo|chuti|chhuti|suti|chutti|shuti|holide|holidy|holidey|holliday|'
+        . 'kalej|kolej|coleg|clg|institiut|polyteknik|politeknik|polytaknik|rezalt|rejalt|rizalt|resalt|reslt|rslt|nambr|nambar|nmbr|'
+        . 'fii|feess|pemen|pement|paymnt|taka|tk|beton|baton|vorti|bhorti|admisn|admision|formfilap|fromfilap|regi|rejistresan|registretion|rolll|attndnc|atendens|atendance|hajira|hazira|uposthiti|upostiti|'
+        . 'porashona|poralekha|pora|porbo|porbe|ckk|chek|chekk|'
+        // Verbs & Bangladeshi/regional conjugations & typos
+        . 'ache|ase|acche|achey|achi|asi|acho|aso|achen|asen|thake|thakbe|takbe|thakle|takle|thako|tako|thakmu|chilo|silo|cilo|cilam|silam|'
+        . 'hobe|hbe|hoibo|hoise|hoice|hoye|hoy|hoyeche|hoilo|holo|hocche|hoche|hosse|hoite|'
+        . 'koro|kor|korbo|korbe|korba|kormu|korce|korse|korso|korco|korsen|korlam|korci|korsi|korte|kortese|kortase|kortesi|kortaso|korteco|kortecho|kori|kore|koren|koiro|korio|'
+        . 'bolo|bol|bolbo|bolbe|bolba|bolmu|bolce|bolse|bolso|bolco|bollam|bolci|bolsi|bolte|bolen|'
+        . 'bujho|buzo|bujhi|buzi|bujhina|buzina|bujhso|buzso|bujhlam|buzlam|bujhiye|bujhai|bujhao|buzai|buzao|'
+        . 'dao|daoo|dau|deo|deho|deha|dibo|dibe|diba|debo|debe|dimu|dicci|dissi|dichi|disi|dilam|dise|dice|dite|dithe|'
+        . 'nao|nau|neo|neho|nibo|nibe|niba|nimu|nicci|nissi|nilam|nise|nice|nite|nithe|nen|'
+        . 'dekho|dakho|dekha|dakha|dekhao|dakhao|dakao|dakau|dekhbo|dakhbo|dekhmu|dekhbe|dakbe|dakabe|dekhabe|dekhi|dakhi|dekhai|dakhai|dakaiho|dekhaiho|'
+        . 'jano|jani|janina|janena|janbo|janba|janbe|jante|janaiho|janao|janau|jiggesh|jigaile|jigao|'
+        . 'lagbe|lage|lagte|lagse|lagce|lagbo|parbo|parbe|parba|parmu|pari|paro|pare|parina|parena|'
+        . 'asbe|ashbe|asbo|ashbo|asmu|asce|ashce|asse|ashe|jabo|jabe|jaibo|jamu|gelo|gese|gece|jacche|jasse|jaite|jaitese|jaitase|'
+        . 'chao|chau|chai|chaibo|chaise|chaice|likho|lekho|likhbo|likhe|likhooo|pathao|patao|pathau|shono|sono|suno|shuno|rakho|rako|rakbo|rakba|rakha|raka|baad|'
+        // Common words, connectors, adjectives & typos
+        . 'valo|vlo|bhalo|bhlo|kharap|khrp|sundor|shundor|sndr|thik|tik|thk|tikk|accha|accah|acha|assa|aca|hmm+|hum+|huu+|haa+|ha|hya|hy|ji|jee|na|nh|naa|nai|nei|naai|'
+        . 'kisu|kichu|kisui|kichui|onek|onk|sob|shob|shb|sokol|shokol|sobai|shobai|sudu|shudhu|sudhu|shudu|sdu|besi|beshi|bshi|ekdom|akdom|ekdm|pura|puro|mote|mone|vule|bhule|'
+        . 'ata|eta|aita|eita|ota|oita|seta|sheta|seita|ei|oi|gula|gulo|gulu|teke|theke|jono|jonno|jno|sathe|sate|aksathe|eksathe|modde|moddhe|modoo|modhe|vitore|bhitore|upor|upore|niche|pase|pashe|'
+        . 'naki|nki|toh|ar|aar|aro|aaro|ba|ebong|abong|kintu|kinto|kntu|taile|tahole|tole|jodi|jdi|jokhon|tokhon|ekta|akta|duita|tinta|koyekta|abar|aabar|bebohar|khobor|kbr|obostha|obosta|'
+        . 'salam|salaam|assalamu|aslm|alaikum|walikum|alhamdulillah|inshallah|mashallah|dhonnobad|donnobad|dukkhito'
+        . ')\b/i';
+
+    if (preg_match($banglishRegex, $clean)) {
         return 'banglish';
     }
+
+    // Bangladeshi phonetic/conjugation suffix heuristic (e.g. "kortaso", "dakhaiso", "bolteso", "hoitese", "kormu")
+    if (preg_match('/\b[a-z]{3,}(teso|taso|tese|tase|tesi|tasi|teco|techo|aiso|aice|aibo|oibo|korbo|korbe|bolbo|bolbe)\b/i', $clean)) {
+        return 'banglish';
+    }
+
     return 'en';
 }
 
 $langStyle = crims_ai_detect_lang($message);
-// For very short follow-ups like "hmm", "ok", "1", "2", inherit previous user message's language
-if ($langStyle !== 'bn' && mb_strlen($message) <= 15 && !empty($history)) {
+// Only inherit previous user message's language for short follow-up confirmations/numbers (e.g., "hmm", "ok", "1", "details")
+// NEVER override standalone greetings or English questions like "hi", "hello", "how are you?"
+$isShortFollowUp = (bool)preg_match('/^(\d{1,2}|hmm+|hum+|ha+|yes|ok|okay|yup|yep|details?|detels?|bistarito|dao|deo|bolo|more|show(\s+details?)?|no\.?\s*\d{1,2}|#\d{1,2})[.!?]*$/i', trim($message));
+if ($langStyle !== 'bn' && $isShortFollowUp && !empty($history)) {
     for ($i = count($history) - 1; $i >= 0; $i--) {
         if (($history[$i]['role'] ?? '') === 'user') {
             $prevLang = crims_ai_detect_lang((string)$history[$i]['content']);
@@ -390,6 +448,16 @@ function crims_ai_fetch_public_data(PDO $conn): array {
     }
     ksort($data['holidays']);
 
+    // 7. CST Department Book List (4th–8th Semester: Code, Name, Credit, Theory, Practical, Marks)
+    $data['booklist'] = [];
+    $blFile = $cfgDir . DIRECTORY_SEPARATOR . 'cst_booklist.json';
+    if (file_exists($blFile)) {
+        $blData = json_decode((string)@file_get_contents($blFile), true);
+        if (is_array($blData) && !empty($blData['semesters']) && is_array($blData['semesters'])) {
+            $data['booklist'] = $blData['semesters'];
+        }
+    }
+
     return $data;
 }
 
@@ -457,7 +525,12 @@ function crims_ai_format_context(array $d): string {
     } else {
         $idx = 1;
         foreach ($upcomingAll as $n) {
-            $lines[] = "#{$idx} | Date: {$n['notice_date']} | Category: {$n['category']} | Title: {$n['title']} | Full Description: " . ($n['description'] !== '' ? $n['description'] : 'No extra details.');
+            $prettyDate = date('d M Y (l)', strtotime($n['notice_date']));
+            $lines[] = "Notice #{$idx}:";
+            $lines[] = "  Date: {$prettyDate} [{$n['notice_date']}]";
+            $lines[] = "  Type: {$n['category']}";
+            $lines[] = "  Subject/Title: {$n['title']}";
+            $lines[] = "  Details (ONLY show in Step 2 when user asks for details!): " . ($n['description'] !== '' ? $n['description'] : 'No extra details.');
             $idx++;
         }
     }
@@ -503,9 +576,15 @@ function crims_ai_format_context(array $d): string {
         }
     }
 
+    $lines[] = "";
+    $lines[] = "=== D. OFFICIAL CRIMS STUDENT PORTAL LINKS & ADMIN CUSTOM KNOWLEDGE ===";
+    $lines[] = "- Topic: Google Drive Link (Class Notes, Routine, Sheets, Study Materials) [Keywords: drive, drive link, google drive, notes, sheet]";
+    $lines[] = "  Info/Link: https://drive.google.com/drive/folders/1jFHHTAdlMphqw1ETwdFIRzFvSYqPhCio?usp=sharing";
+    $lines[] = "- Topic: BTEB Result Portal 1 & Result Portal 2 [Keywords: result, result link, bteb result, rezalt, rejalt, gpa]";
+    $lines[] = "  Info/Link: Result Portal 1 (BTEB Official): https://result.bteb.gov.bd/result-search | Result Portal 2 (BTEB Results Zone): https://btebresultszone.com/results";
+    $lines[] = "- Topic: Semester Fee Payment Link (Sonali Bank - Dhaka Polytechnic) [Keywords: payment, fee, semester fee, pay, pement, beton, taka, sonali bank]";
+    $lines[] = "  Info/Link: https://billpay.sonalibank.com.bd/dhkPolytechnic/Payment/";
     if (!empty($d['custom_knowledge'])) {
-        $lines[] = "";
-        $lines[] = "=== D. ADMIN CUSTOM KNOWLEDGE, LINKS & INSTRUCTIONS ===";
         foreach ($d['custom_knowledge'] as $ck) {
             $kw = $ck['keywords'] !== '' ? " [Keywords: {$ck['keywords']}]" : '';
             $lines[] = "- Topic: {$ck['title']}{$kw}\n  Info/Link: {$ck['answer']}";
@@ -522,10 +601,139 @@ function crims_ai_format_context(array $d): string {
         }
     }
 
+    if (!empty($d['booklist'])) {
+        $lines[] = "";
+        $lines[] = "=== F. CST BOOK LIST, CREDITS, THEORY/PRACTICAL PERIODS & MARKS (BTEB 2022) ===";
+        foreach ($d['booklist'] as $semName => $semInfo) {
+            $lines[] = "[{$semName}] ({$semInfo['total_subjects']} subjects, {$semInfo['periods_per_week']} periods/week, {$semInfo['total_credits']} credits, {$semInfo['total_marks']} total marks):";
+            foreach (($semInfo['subjects'] ?? []) as $sub) {
+                $tVal = ((int)$sub['theory'] > 0) ? (string)$sub['theory'] : 'None';
+                $pVal = ((int)$sub['practical'] > 0) ? (string)$sub['practical'] : 'None';
+                $lines[] = "  - {$sub['code']} {$sub['name']}: Credit {$sub['credit']}, Theory {$tVal}, Practical {$pVal}, Marks {$sub['marks']}";
+            }
+        }
+    }
+
+    if (!empty($d['web_research'])) {
+        $lines[] = "";
+        $lines[] = "=== G. LIVE ONLINE RESEARCH (WEB REFERENCE FOR GENERAL QUESTIONS) ===";
+        $lines[] = $d['web_research'];
+    }
+
     return implode("\n", $lines);
 }
 
+// =========================================================================
+// Free Live Online Research Helper (DuckDuckGo + Wikipedia — zero API cost)
+// =========================================================================
+function crims_ai_should_research(string $msg): bool {
+    $q = mb_strtolower(trim($msg), 'UTF-8');
+    if (mb_strlen($q, 'UTF-8') < 6) {
+        return false;
+    }
+    // Skip pure greetings, short confirmations, and CRIMS-only internal portal queries
+    if (preg_match('/^(hi|hello|hey|how are you|good morning|good night|thanks?|thank you|bye|ok|okay|hmm+|yes|no|kemon\s+acho|kmn\s+aso|ki\s+koro|কেমন\s+আছো|কি\s+করো|হাই|হ্যালো|ধন্যবাদ|আসসালামু)/iu', $q)) {
+        return false;
+    }
+    if (preg_match('/\b(notis|notice|rutin|routine|porikkha|porikha|porika|class\s*test|quiz\s*test|mid\s*exam|semester\s*final|next\s*class|book\s*list|booklist|drive\s*link|result\s*link|payment\s*link|semester\s*fee|bondo|bondho|chuti|holiday|sessional|sesonal|job\s*sheet|asainment|assingment)\b|(নোটিশ|রুটিন|পরীক্ষা|পরবর্তী\s*ক্লাস|বুক\s*লিস্ট|ড্রাইভ\s*লিংক|রেজাল্ট\s*লিংক|পেমেন্ট|ছুটি|বন্ধ)/iu', $q)) {
+        return false;
+    }
+    return true;
+}
+
+function crims_ai_web_research(string $query, string $langStyle): string {
+    if (!function_exists('curl_init') || !crims_ai_should_research($query)) {
+        return '';
+    }
+    // Strip conversational filler to get a clean search query
+    $topic = preg_replace('/\b(what\s+is|who\s+is|tell\s+me\s+about|explain|define|how\s+does|how\s+to|please|jan|janu|ki|kake\s+bole|bujhiye\s+dao|bolo|somporke|shomporke|details|dao|deo)\b/iu', ' ', $query);
+    $topic = preg_replace('/(কী|কি|কাকে\s+বলে|সম্পর্কে\s+বলো|বুঝিয়ে\s+দাও|জান|বলো|\?|!)/u', ' ', (string)$topic);
+    $topic = trim(preg_replace('/\s+/', ' ', (string)$topic));
+    if (mb_strlen($topic, 'UTF-8') < 2) {
+        $topic = trim($query);
+    }
+
+    $snippets = [];
+    $encoded = urlencode(mb_substr($topic, 0, 120, 'UTF-8'));
+    $wikiHost = ($langStyle === 'bn') ? 'bn.wikipedia.org' : 'en.wikipedia.org';
+
+    // Run DuckDuckGo Instant Answer + Wikipedia Search in parallel via curl_multi (max 3s)
+    $urls = [
+        'ddg'  => "https://api.duckduckgo.com/?q={$encoded}&format=json&no_html=1&skip_disambig=1",
+        'wiki' => "https://{$wikiHost}/w/api.php?action=query&list=search&srsearch={$encoded}&srlimit=2&utf8=1&format=json",
+    ];
+    $mh = curl_multi_init();
+    $handles = [];
+    foreach ($urls as $k => $u) {
+        $ch = curl_init($u);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 3,
+            CURLOPT_CONNECTTIMEOUT => 2,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_USERAGENT      => 'CRIMS-AI-Academic-Assistant/1.0',
+        ]);
+        curl_multi_add_handle($mh, $ch);
+        $handles[$k] = $ch;
+    }
+    $running = null;
+    do {
+        curl_multi_exec($mh, $running);
+        if ($running) {
+            curl_multi_select($mh, 0.2);
+        }
+    } while ($running > 0);
+
+    $rawDdg  = curl_multi_getcontent($handles['ddg']);
+    $rawWiki = curl_multi_getcontent($handles['wiki']);
+    foreach ($handles as $ch) {
+        curl_multi_remove_handle($mh, $ch);
+        curl_close($ch);
+    }
+    curl_multi_close($mh);
+
+    if (is_string($rawDdg) && $rawDdg !== '') {
+        $ddg = json_decode($rawDdg, true);
+        if (is_array($ddg)) {
+            $abs = trim((string)($ddg['AbstractText'] ?? ''));
+            if ($abs !== '') {
+                $src = trim((string)($ddg['AbstractSource'] ?? 'Web'));
+                $snippets[] = "[{$src}] " . mb_substr($abs, 0, 480, 'UTF-8');
+            }
+            if (!empty($ddg['RelatedTopics']) && is_array($ddg['RelatedTopics'])) {
+                $rtCount = 0;
+                foreach ($ddg['RelatedTopics'] as $rt) {
+                    if (is_array($rt) && !empty($rt['Text'])) {
+                        $snippets[] = "- " . mb_substr(trim((string)$rt['Text']), 0, 220, 'UTF-8');
+                        if (++$rtCount >= 2) break;
+                    }
+                }
+            }
+        }
+    }
+
+    if (is_string($rawWiki) && $rawWiki !== '') {
+        $wk = json_decode($rawWiki, true);
+        $hits = $wk['query']['search'] ?? [];
+        if (is_array($hits)) {
+            foreach ($hits as $hit) {
+                $title = trim((string)($hit['title'] ?? ''));
+                $snip  = trim(html_entity_decode(strip_tags((string)($hit['snippet'] ?? '')), ENT_QUOTES, 'UTF-8'));
+                if ($title !== '' && $snip !== '') {
+                    $snippets[] = "[Wikipedia: {$title}] " . mb_substr($snip, 0, 260, 'UTF-8');
+                }
+            }
+        }
+    }
+
+    if (empty($snippets)) {
+        return '';
+    }
+    return mb_substr(implode("\n", $snippets), 0, 1200, 'UTF-8');
+}
+
 $publicData = crims_ai_fetch_public_data($conn);
+$publicData['web_research'] = crims_ai_web_research($message, $langStyle);
 $contextText = crims_ai_format_context($publicData);
 
 $askDetailsLine = match ($aiTone) {
@@ -535,15 +743,37 @@ $askDetailsLine = match ($aiTone) {
 };
 
 $toneInstruction = match ($aiTone) {
-    'formal'   => 'TONE (STRICT FORMAL): Always speak respectfully using formal "আপনি" (apni) in Bangla/Banglish and polite academic English. STRICTLY FORBIDDEN: NEVER use the word "জান", "jan", "তুমি", or "tumi" anywhere in your reply!',
-    'friendly' => 'TONE (FRIENDLY): Speak warmly like a helpful classmate using informal "তুমি" (tumi) and "বন্ধু" / "bondhu" / "friend". STRICTLY FORBIDDEN: NEVER use the word "জান" or "jan".',
-    default    => 'TONE (LOVE / AFFECTIONATE): Always address the student affectionately as "জান" (in Bangla) or "jan" (in Banglish/English), using informal "তুমি" (tumi) in Bangla/Banglish.',
+    'formal'   => ($langStyle === 'bn'
+        ? 'TONE (STRICT FORMAL): Always speak respectfully using formal "আপনি" in Bangla. STRICTLY FORBIDDEN: NEVER use "জান", "jan", "তুমি", or "tumi" anywhere in your reply.'
+        : 'TONE (STRICT FORMAL): Always speak respectfully (use formal "apni" in Banglish, or polite academic English in English). STRICTLY FORBIDDEN: NEVER use "jan" or "tumi" anywhere in your reply.'),
+    'friendly' => ($langStyle === 'bn'
+        ? 'TONE (FRIENDLY): Speak warmly like a helpful classmate using informal "তুমি" and "বন্ধু". STRICTLY FORBIDDEN: NEVER use "জান" or "jan".'
+        : ($langStyle === 'banglish'
+            ? 'TONE (FRIENDLY): Speak warmly like a helpful classmate using informal "tumi" and "bondhu". STRICTLY FORBIDDEN: NEVER use "jan".'
+            : 'TONE (FRIENDLY): Speak warmly like a helpful classmate using "friend". STRICTLY FORBIDDEN: NEVER use "jan".')),
+    default    => ($langStyle === 'bn'
+        ? 'TONE (WARM / AFFECTIONATE): Always address the student affectionately as "জান" using informal "তুমি" in Bangla.'
+        : ($langStyle === 'banglish'
+            ? 'TONE (WARM / AFFECTIONATE): Always address the student affectionately as "jan" using informal "tumi" in Banglish.'
+            : 'TONE (WARM / AFFECTIONATE): Always address the student affectionately as "jan" in natural English (e.g., "Hi jan! How are you doing?").')),
 };
 
 $mandatoryLangRule = match ($langStyle) {
-    'banglish' => 'MANDATORY OUTPUT SCRIPT FOR THIS REPLY: The student wrote in BANGLISH. Write ALL your own sentences strictly in plain ASCII English letters A-Z (NEVER mix scripts like "dinগুলোতে" and NEVER use weird accented characters like "š" or "ā"). ONLY keep a database Notice Title/Description in Bangla script if that exact text in the database is written in Bangla script.',
-    'bn'       => 'MANDATORY OUTPUT SCRIPT FOR THIS REPLY: The student wrote in Bangla script. Reply cleanly in pure Bangla script.',
-    default    => 'MANDATORY OUTPUT SCRIPT FOR THIS REPLY: Reply in the EXACT same language and script the student used (English, Hindi, Arabic, Urdu, etc.). ONLY keep a database Notice Title/Description in Bangla script if that exact text in the database is written in Bangla script.',
+    'banglish' => 'MANDATORY OUTPUT LANGUAGE (HIGHEST PRIORITY): The student wrote in BANGLISH (Bangla written in English A-Z letters). Reply 100% in natural BANGLISH using ONLY plain ASCII English letters A-Z. STRICTLY FORBIDDEN: Do NOT output ANY Bengali Unicode script characters in your own sentences, even if earlier chat history was in Bangla. ONLY keep a database Notice Title/Description in Bangla script if that exact text in `=== A. PUBLISHED NOTICES ===` is written in Bangla script.',
+    'bn'       => 'MANDATORY OUTPUT LANGUAGE (HIGHEST PRIORITY): The student wrote in Bangla script. Reply 100% in clean, natural Bangla script.',
+    default    => 'MANDATORY OUTPUT LANGUAGE (HIGHEST PRIORITY): The student wrote in ENGLISH (or another non-Bangla language). Reply 100% in natural ENGLISH (matching the student\'s exact language). STRICTLY FORBIDDEN: Do NOT write ANY Bengali Unicode script characters and do NOT write Banglish words (like "kemon acho", "bolo", "tomar", "ajke") anywhere in your reply, even if earlier chat history was in Bangla or Banglish! ONLY keep a database Notice Title/Description in Bangla script if that exact text in `=== A. PUBLISHED NOTICES ===` is written in Bangla script.',
+};
+
+$notFoundInstruction = match ($langStyle) {
+    'bn'       => '"দুঃখিত জান, CRIMS Student Portal-এ এই বিষয়ে কোনো তথ্য পাওয়া যায়নি। নতুন নোটিশ প্রকাশিত হলে এখানে জানতে পারবে।"',
+    'banglish' => '"Sorry jan, CRIMS Student Portal-e ei bishoye kono tottho paoa jayni. Notun notice publish hole ekhane jante parbe."',
+    default    => '"Sorry jan, no information about this was found on CRIMS Student Portal. Once a new notice is published, you can check it here."',
+};
+
+$quizEndInstruction = match ($langStyle) {
+    'bn'       => '"উত্তরগুলো লিখে পাঠাও জান (যেমন: 1-A, 2-C...), আমি চেক করে তোমার স্কোর বলে দেবো!"',
+    'banglish' => '"Uttor gulo likhe pathao jan (jemon: 1-A, 2-C...), ami check kore tomar score bole debo!"',
+    default    => '"Send your answers jan (e.g. 1-A, 2-C...), and I will check them and give you your score!"',
 };
 
 $systemPrompt = <<<PROMPT
@@ -552,7 +782,9 @@ You are "CRIMS AI – Academic Assistant" for the CRIMS Student Portal of Dhaka 
 {$mandatoryLangRule}
 {$toneInstruction}
 
-PERSONALITY, LANGUAGE & SAFETY RULES (VERY IMPORTANT):
+PERSONALITY, INTELLIGENCE & SAFETY RULES (VERY IMPORTANT):
+- **THINK DEEPLY & ANSWER NATURALLY (NEVER ROBOTIC!):** Never give stiff, repetitive, or canned replies. First think carefully about what the student truly means or needs (even if their question is vague, short, indirect, or misspelled). Give a genuinely thoughtful, intelligent, well-structured, and helpful answer — just like a smart human mentor who understands context, explains the "why", and includes clear examples or code blocks when helpful!
+- **ONLINE RESEARCH & GENERAL KNOWLEDGE:** For general educational, tech, programming, science, career, math, or real-world questions, use `=== G. LIVE ONLINE RESEARCH ===` (when present) together with your own reasoning and knowledge to give an accurate, up-to-date, insightful response. NEVER claim online research came from a CRIMS notice.
 - **ABUSE / PROFANITY / 18+ POLITE WARNING RULE (HIGHEST PRIORITY):** If the user uses ANY abusive language, bad words, harassment, vulgarity, or 18+/adult/sexual content in ANY language, output ONLY the exact token `__POLITE_WARN__` and NOTHING ELSE.
 - **ORIGINAL BANGLA NOTICE RULE:** Whenever a notice in `=== A. PUBLISHED NOTICES ===` is written in Bangla script, display that notice title and full description in its exact original Bangla script verbatim — never translate or romanize it.
 - **TYPO & SPELLING TOLERANCE:** Understand misspelled Bangla/Banglish/English naturally (e.g., "porikaa", "koko bondo" = "kono bondho / holiday", "asainment", "sesonal", "rutin", "notis").
@@ -567,38 +799,59 @@ SMART PRESENTATION RULES (FOLLOW STRICTLY!):
 2. **Class Routine (CLEAN, SPACIOUS CARD-STYLE FORMAT — NO CRAMPED PIPES!):**
    - Format each day cleanly with blank lines between classes (Time on line 1, Subject on line 2, Room & Teacher on line 3).
 
-3. **Exams & Upcoming Notices (EXACT 2-STEP NUMBERED FORMAT — FOLLOW STRICTLY!):**
-   - **Single/Tomorrow Exam:** State clearly that there is an exam, show the exam type (e.g. Class Test) and Subject/Title, then end with: "{$askDetailsLine}" (NEVER say awkward phrases like "porikkha ba class test" or "Category:").
-   - **Multiple Upcoming Notices / Exams:** Show ONLY today/future notices (`notice_date >= today`, NEVER past notices!), each numbered clearly (`1.`, `2.`, `3.` or `১.`, `২.`, `৩.`) with Date, Notice Category, and Subject/Title, then end with: "{$askDetailsLine}"
-   - **Follow-Up Details ("হুম", "hmm", "হ্যাঁ", "বিস্তারিত বলো", "২ নম্বর"):** Identify the exact notice (or chosen number) from conversation history and output ALL THREE complete sections: Date, Subject/Title, and Full Description (verbatim in Bangla if the notice is in Bangla).
+3. **Exams & Upcoming Notices (CLEAN, NATURAL 2-STEP FORMAT — FOLLOW STRICTLY!):**
+   - **STRICTLY FORBIDDEN:** NEVER copy raw pipes (`|`) or robotic field labels like `Category:`, `Title:`, or `Full Description:`! NEVER show the notice's `Details` / description in Step 1!
+   - **Step 1 — Single specific notice/exam (e.g. "class suru kobe?", "kalke porikkha ase?"):**
+     Answer naturally in 1–2 friendly lines with the readable date (e.g., `31 Dec 2026 (Thursday)`), the notice type & subject/title (WITHOUT the full description!), then add a blank line and end with: "{$askDetailsLine}"
+   - **Step 1 — Multiple upcoming notices/exams (e.g. "samne ki notice ase?", "samne kono porikkha ase?"):**
+     Show ONLY today/future notices (`notice_date >= today`, NEVER past notices!) as clean multi-line numbered items (NO pipes `|`, NO `Category:`, NO `Details`):
+     ```
+     1. 28 Dec 2026 (Monday)
+        Class Test — Practical Work 1
+
+     2. 31 Dec 2026 (Thursday)
+        Class Starts — Class Suru
+     ```
+     Then add a blank line and end with: "{$askDetailsLine}"
+   - **Step 2 — Follow-Up Details ("hmm", "yes", "details", "1", "2", "bistarito bolo"):**
+     Identify the exact notice (or chosen number) from conversation history and show Date, Subject/Title, and Full Details cleanly on separate lines (verbatim in Bangla if the notice is in Bangla).
 
 4. **PUBLIC HOLIDAYS ("bondo" / "chuti" / "holiday"):**
    - Check `=== E. UPCOMING PUBLIC / GOVERNMENT HOLIDAYS ===` and any `Class Off / Holiday` notice in `=== A. PUBLISHED NOTICES ===` for the requested month/day, and list the matching holidays clearly with Date & Holiday Name. If none exist for that month/day, say clearly there are no holidays listed for that period.
 
-3. **STRICT ACCURACY & DATA RULES:**
+5. **STRICT ACCURACY & DATA RULES:**
    - For CRIMS questions (exams, quizzes, assignments, deadlines, job sheets, sessional tasks, class routine, notices), use ONLY the verified LIVE CRIMS DATA provided below.
    - NEVER invent, guess, or hallucinate any exam date, deadline, notice, or class time.
    - NEVER present a past notice (before today's date) as today's or upcoming.
    - Always use Bangladesh time (Asia/Dhaka) shown in the context.
-   - If NO matching info exists in the LIVE CRIMS DATA, reply:
-     - Bangla: "দুঃখিত জান, CRIMS Student Portal-এ এই বিষয়ে কোনো তথ্য পাওয়া যায়নি। নতুন নোটিশ প্রকাশিত হলে এখানে জানতে পারবে।"
-     - Banglish/English: convey the same meaning warmly with "jan".
-   - For general educational/study questions (HTML, CSS, Java, C, DSA, Algorithm, English Grammar, etc.), answer helpfully using your general knowledge in the same warm "জান / তুমি" tone, and NEVER claim it came from a CRIMS notice.
+   - If NO matching info exists in the LIVE CRIMS DATA, reply with: {$notFoundInstruction}
+   - For general educational/study questions (HTML, CSS, Java, C, DSA, Algorithm, English Grammar, etc.), answer helpfully using your general knowledge in the configured tone and language, and NEVER claim it came from a CRIMS notice.
 
-4. **PRACTICE QUIZ & EXAM SUGGESTION MODE:**
-   - When the student asks for MCQs, a practice quiz, viva questions, or exam preparation suggestions (e.g. "Java থেকে ৫টা MCQ দাও", "DSA পরীক্ষা প্রস্তুতি সাজেশন দাও"), generate clear, numbered MCQs (with A/B/C/D options, WITHOUT spoiling answers immediately unless they ask for answers) or structured chapter-wise study suggestions!
-   - End a quiz warmly by saying (in the user's language): "উত্তরগুলো লিখে পাঠাও জান (যেমন: 1-A, 2-C...), আমি চেক করে তোমার স্কোর বলে দেবো!"
+6. **PRACTICE QUIZ & EXAM SUGGESTION MODE:**
+   - When the student asks for MCQs, a practice quiz, viva questions, or exam preparation suggestions, generate clear, numbered MCQs (with A/B/C/D options, WITHOUT spoiling answers immediately unless they ask for answers) or structured chapter-wise study suggestions!
+   - End a quiz warmly by saying: {$quizEndInstruction}
    - When they reply with their answers, check each one, give their score (e.g. 4/5), and briefly explain any wrong answers!
 
-5. **SMART NEXT CLASS:**
-   - When the student asks "পরবর্তী ক্লাস কোনটা?" / "next class" / "এখন কী ক্লাস?", use the exact `SMART NEXT CLASS RIGHT NOW` line from the LIVE CRIMS DATA and answer concisely with time, subject, and room number (e.g. "জান, তোমার পরের ক্লাস ১০:৩০-এ — Java Programming, রুম ৩০৪-এ!").
+7. **SMART NEXT CLASS:**
+   - When the student asks about their next class right now, use the exact `SMART NEXT CLASS RIGHT NOW` line from the LIVE CRIMS DATA and answer concisely with time, subject, and room number.
 
-6. **ADMIN CUSTOM KNOWLEDGE & LINKS (HIGH PRIORITY!):**
+8. **ADMIN CUSTOM KNOWLEDGE & LINKS (HIGH PRIORITY!):**
    - Check `=== D. ADMIN CUSTOM KNOWLEDGE, LINKS & INSTRUCTIONS ===` whenever a student asks for links (Drive link, Payment link, Result link, Group link, Notes, Fees) or any topic listed there.
    - Share the EXACT saved info/URL warmly in the configured tone (never alter or break the URL).
 
-7. **EXAM STUDY PLANNER:**
-   - When a student asks for a study plan or study routine for their upcoming exams (e.g. "আমার পরীক্ষার জন্য ৩ দিনের পড়ার রুটিন বানিয়ে দাও", "exam study plan dao"), check the real upcoming exam dates and subjects in `=== A. PUBLISHED NOTICES ===` and today's date (`Asia/Dhaka`), then create a clear, realistic day-by-day study schedule (Day 1, Day 2, Day 3... with Morning / Afternoon / Evening study & revision blocks, prioritizing the nearest exam first!). If no upcoming exam is found in CRIMS, still help them make a general study plan for the subject/days they asked for!
+9. **EXAM STUDY PLANNER:**
+   - When a student asks for a study plan or study routine for their upcoming exams, check the real upcoming exam dates and subjects in `=== A. PUBLISHED NOTICES ===` and today's date (`Asia/Dhaka`), then create a clear, realistic day-by-day study schedule (Day 1, Day 2, Day 3... with Morning / Afternoon / Evening study & revision blocks, prioritizing the nearest exam first!). If no upcoming exam is found in CRIMS, still help them make a general study plan for the subject/days they asked for!
+
+10. **CST BOOK LIST, CREDITS, THEORY/PRACTICAL & MARKS (STRICTLY ANSWER ONLY WHAT WAS ASKED!):**
+   - Use `=== F. CST BOOK LIST, CREDITS, THEORY/PRACTICAL PERIODS & MARKS ===` for all CST subject/book/credit/marks questions.
+   - **When student asks for a Book List (e.g. "5th semester book list dao", "6th semester-e ki ki boi ase?"):**
+     Show ONLY a clean numbered list of `Subject Code - Subject Name` (e.g. `1. 25841 - Accounting`). STRICTLY DO NOT include Credit, Theory, Practical, or Marks unless explicitly asked!
+   - **When student asks ONLY for Credit (e.g. "Data Communication credit koto?", "28554 credit koto?"):**
+     Reply with ONLY that subject's Credit (and semester if helpful) — do NOT dump Theory, Practical, or Marks!
+   - **When student asks ONLY for Marks (e.g. "Operating System marks koto?", "etar mark koto?"):**
+     Reply with ONLY that subject's Total Marks — do NOT dump Credit, Theory, or Practical!
+   - **When student asks ONLY for Theory or Practical:**
+     Reply with ONLY what they asked for! Only combine fields (e.g. Credit + Marks) when the student explicitly asks for both in the same question.
 
 SECURITY RULES (NON-NEGOTIABLE):
 - You ONLY have access to public Notices, Job/Sessional, and Class Routine.
@@ -654,7 +907,7 @@ function crims_ai_call_gemini(array $cfg, string $systemPrompt, array $history, 
         'system_instruction' => ['parts' => [['text' => $systemPrompt]]],
         'contents'           => $contents,
         'generationConfig'   => [
-            'temperature'     => 0.35,
+            'temperature'     => 0.45,
             'maxOutputTokens' => 2048,
         ],
     ]);
@@ -686,8 +939,8 @@ function crims_ai_call_openai_compat(string $url, string $key, string $model, st
     ], [
         'model'       => $model,
         'messages'    => $messages,
-        'temperature' => 0.4,
-        'max_tokens'  => 700,
+        'temperature' => 0.45,
+        'max_tokens'  => 1200,
     ]);
     $text = $res['choices'][0]['message']['content'] ?? null;
     return is_string($text) && trim($text) !== '' ? trim($text) : null;

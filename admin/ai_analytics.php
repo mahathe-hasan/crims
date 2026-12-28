@@ -168,8 +168,9 @@ for ($i = 6; $i >= 0; $i--) {
     $dKey = date('Y-m-d', strtotime("-{$i} days"));
     $last7[$dKey] = (int)($daily[$dKey] ?? 0);
 }
-$maxDayVal = max(1, max($last7));
-$aiKeyCfg  = crims_ai_get_config();
+$maxDayVal   = max(1, max($last7));
+$aiKeyCfg    = crims_ai_get_config();
+$portalUsage = crims_get_portal_usage();
 
 include("../includes/header.php");
 include("../includes/sidebar.php");
@@ -226,6 +227,66 @@ include("../includes/navbar.php");
             <div class="card border-0 rounded-4 p-3">
                 <div class="small text-white-50">Silent Blocked (18+/Abuse)</div>
                 <div class="fs-3 fw-bold text-danger"><?= $blockedCount ?></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Portal & Student Profile Usage (Last 7 Days Bar Charts — Primary Admin Only) -->
+    <?php
+        $portal7     = array_reverse($portalUsage['days7'], true);
+        $pCounts     = array_values(array_map(fn($r) => (int)($r['portal_unique'] ?? 0), $portal7));
+        $sCounts     = array_values(array_map(fn($r) => (int)($r['profile_unique'] ?? 0), $portal7));
+        $maxPortalU  = max(1, !empty($pCounts) ? max($pCounts) : 0);
+        $maxProfileU = max(1, !empty($sCounts) ? max($sCounts) : 0);
+    ?>
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="card border-0 rounded-4 h-100">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold text-white"><i class="fa-solid fa-globe text-info me-2"></i>Student Portal (Last 7 Days)</h6>
+                    <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-50">Today: <?= $portalUsage['today_portal_unique'] ?></span>
+                </div>
+                <div class="card-body p-3">
+                    <div class="row g-2 text-center align-items-end" style="min-height:110px;">
+                        <?php foreach ($portal7 as $dDate => $uRow):
+                            $uCnt = (int)$uRow['portal_unique'];
+                            $hPct = $uCnt > 0 ? max(14, (int)round(($uCnt / $maxPortalU) * 100)) : 6;
+                        ?>
+                        <div class="col">
+                            <div class="small fw-bold text-info mb-1" style="font-size:0.72rem;"><?= $uCnt ?></div>
+                            <div style="height:64px;display:flex;align-items:flex-end;justify-content:center;">
+                                <div style="width:22px;height:<?= $hPct ?>%;background:<?= $uCnt > 0 ? '#38bdf8' : 'rgba(159,179,200,0.18)' ?>;border-radius:6px 6px 2px 2px;"></div>
+                            </div>
+                            <div class="text-white-50 mt-1" style="font-size:0.68rem;"><?= date('d M', strtotime($dDate)) ?></div>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 rounded-4 h-100">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold text-white"><i class="fa-solid fa-user-graduate text-success me-2"></i>Student Academic Profile (Last 7 Days)</h6>
+                    <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">Today: <?= $portalUsage['today_profile_unique'] ?></span>
+                </div>
+                <div class="card-body p-3">
+                    <div class="row g-2 text-center align-items-end" style="min-height:110px;">
+                        <?php foreach ($portal7 as $dDate => $uRow):
+                            $uCnt = (int)$uRow['profile_unique'];
+                            $hPct = $uCnt > 0 ? max(14, (int)round(($uCnt / $maxProfileU) * 100)) : 6;
+                        ?>
+                        <div class="col">
+                            <div class="small fw-bold text-success mb-1" style="font-size:0.72rem;"><?= $uCnt ?></div>
+                            <div style="height:64px;display:flex;align-items:flex-end;justify-content:center;">
+                                <div style="width:22px;height:<?= $hPct ?>%;background:<?= $uCnt > 0 ? '#22c55e' : 'rgba(159,179,200,0.18)' ?>;border-radius:6px 6px 2px 2px;"></div>
+                            </div>
+                            <div class="text-white-50 mt-1" style="font-size:0.68rem;"><?= date('d M', strtotime($dDate)) ?></div>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

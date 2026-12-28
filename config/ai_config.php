@@ -134,3 +134,119 @@ if (!function_exists('crims_ai_save_secret_keys')) {
         return @file_put_contents($secretFile, $php, LOCK_EX) !== false;
     }
 }
+
+if (!function_exists('crims_portal_usage_file')) {
+    function crims_portal_usage_file(): string {
+        $dir = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'security';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0750, true);
+        }
+        return $dir . DIRECTORY_SEPARATOR . 'portal_usage.json';
+    }
+}
+
+if (!function_exists('crims_record_portal_usage')) {
+    /**
+     * Privacy-safe daily usage counter for Student Portal & Student Academic Profile.
+     * Stores anonymous daily hashes only (no raw IP / no personal info), kept for 30 days.
+     */
+    function crims_record_portal_usage(string $portalKey, ?string $uniqueSeed = null): void {
+        if (!in_array($portalKey, ['student_portal', 'student_profile'], true)) {
+            return;
+        }
+        try {
+            date_default_timezone_set('Asia/Dhaka');
+            $today = date('Y-m-d');
+            if ($uniqueSeed !== null && $uniqueSeed !== '') {
+                $hash = substr(hash('sha256', $today . '|id|' . $uniqueSeed), 0, 12);
+            } else {
+                $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+                $ua = substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 120);
+                $hash = substr(hash('sha256', $today . '|vis|' . $ip . '|' . $ua), 0, 12);
+            }
+
+            $file = crims_portal_usage_file();
+            $fp = @fopen($file, 'c+');
+            if (!$fp) return;
+            if (flock($fp, LOCK_EX)) {
+                $raw = stream_get_contents($fp);
+                $data = $raw ? json_decode($raw, true) : [];
+                if (!is_array($data)) $data = [];
+                if (!isset($data[$portalKey]) || !is_array($data[$portalKey])) {
+                    $data[$portalKey] = [];
+                }
+                $day = $data[$portalKey][$today] ?? ['views' => 0, 'hashes' => []];
+                $day['views'] = (int)($day['views'] ?? 0) + 1;
+                $hashes = is_array($day['hashes'] ?? null) ? $day['hashes'] : [];
+                if (!in_array($hash, $hashes, true) && count($hashes) < 5000) {
+                    $hashes[] = $hash;
+                }
+                $day['hashes'] = $hashes;
+                $day['unique'] = count($hashes);
+                $data[$portalKey][$today] = $day;
+
+                // Keep only last 30 days
+                if (count($data[$portalKey]) > 30) {
+                    ksort($data[$portalKey]);
+                    $data[$portalKey] = array_slice($data[$portalKey], -30, null, true);
+                }
+
+                $data['updated_at'] = date('Y-m-d H:i:s');
+                ftruncate($fp, 0);
+                rewind($fp);
+                fwrite($fp, json_encode($data, JSON_UNESCAPED_UNICODE));
+                fflush($fp);
+                flock($fp, LOCK_UN);
+            }
+            fclose($fp);
+        } catch (Throwable $e) {
+            // Non-blocking
+        }
+    }
+}
+
+if (!function_exists('crims_get_portal_usage')) {
+    function crims_get_portal_usage(): array {
+        date_default_timezone_set('Asia/Dhaka');
+        $file = crims_portal_usage_file();
+        $raw = file_exists($file) ? json_decode((string)@file_get_contents($file), true) : [];
+        if (!is_array($raw)) $raw = [];
+
+        $today = date('Y-m-d');
+        $out = [
+            'today_portal_unique'  => (int)($raw['student_portal'][$today]['unique'] ?? 0),
+            'today_portal_views'   => (int)($raw['student_portal'][$today]['views'] ?? 0),
+            'today_profile_unique' => (int)($raw['student_profile'][$today]['unique'] ?? 0),
+            'today_profile_views'  => (int)($raw['student_profile'][$today]['views'] ?? 0),
+            'days7'                => [],
+            'portal_7d_unique'     => 0,
+            'profile_7d_unique'    => 0,
+            'portal_30d_views'     => 0,
+            'profile_30d_views'    => 0,
+        ];
+
+        for ($i = 0; $i < 7; $i++) {
+            $dKey = date('Y-m-d', strtotime("-{$i} days"));
+            $pU = (int)($raw['student_portal'][$dKey]['unique'] ?? 0);
+            $pV = (int)($raw['student_portal'][$dKey]['views'] ?? 0);
+            $sU = (int)($raw['student_profile'][$dKey]['unique'] ?? 0);
+            $sV = (int)($raw['student_profile'][$dKey]['views'] ?? 0);
+            $out['days7'][$dKey] = [
+                'portal_unique'  => $pU,
+                'portal_views'   => $pV,
+                'profile_unique' => $sU,
+                'profile_views'  => $sV,
+            ];
+            $out['portal_7d_unique']  += $pU;
+            $out['profile_7d_unique'] += $sU;
+        }
+
+        foreach (($raw['student_portal'] ?? []) as $dInfo) {
+            if (is_array($dInfo)) $out['portal_30d_views'] += (int)($dInfo['views'] ?? 0);
+        }
+        foreach (($raw['student_profile'] ?? []) as $dInfo) {
+            if (is_array($dInfo)) $out['profile_30d_views'] += (int)($dInfo['views'] ?? 0);
+        }
+        return $out;
+    }
+}

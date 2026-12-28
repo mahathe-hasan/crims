@@ -52,10 +52,12 @@ Progressive Web App (PWA) mobile installation support:
   - Sub-Admin Activity Log  : Complete audit trail of delegated admin logins,
                               views, saves, edits, deletes, and PDF exports
                               with bulk select & delete (Primary Admin only).
-  - CRIMS AI Analytics      : Anonymous question trends, On/Off switch, Tone
-                              control (Love / Friendly / Formal), Custom Welcome
-                              Message, Custom AI Knowledge & Links manager, and
-                              secure server-side API Key configuration.
+  - CRIMS AI Analytics      : Anonymous question trends, Last 7 Days Daily Usage
+                              bar charts (Student Portal & Student Profile), AI
+                              On/Off switch, Tone control (Love / Friendly /
+                              Formal), Custom Welcome Message, Custom AI
+                              Knowledge & Links manager, and secure server-side
+                              API Key configuration.
 
 [B] Teacher Portal & Academic Monitor (View-Only)
   - Shared Attendance Sync  : Uses the exact same attendance tables as Admin.
@@ -70,15 +72,22 @@ Progressive Web App (PWA) mobile installation support:
 
 [C] Public Student Portal & CRIMS AI – Academic Assistant
   - Interactive Calendar    : Monthly academic calendar with official institute
-                              holidays (config/institute_holidays.json), Exam
-                              Countdown Banner, Daily Routine, and Job/Sessional
-                              task viewer.
+                              holidays (config/institute_holidays*.json for
+                              2027 & 2028), Exam Countdown Banner, Daily
+                              Routine, and Job/Sessional task viewer.
   - CRIMS AI Assistant      : Public no-login AI assistant supporting Bangla,
-                              Banglish, English & multi-language queries:
+                              Banglish (including common Bangladeshi typos),
+                              English & multi-language queries:
                               * 2-step numbered Exam & Notice detail flow
                               * Subject-wise Job / Sessional / Assignment lookup
+                              * CST Book List (4th-8th Semester: code, credit,
+                                theory/practical & marks via cst_booklist.json)
+                              * Official Drive, Result & Fee Payment links
                               * Smart Next Class (Asia/Dhaka) & Class Routine
                               * Official Institute Holiday awareness
+                              * Live Online Research (DuckDuckGo + Wikipedia)
+                              * Fresh chat screen on reload with 30-day private
+                                browser memory per device
                               * Exam Study Planner, Practice Quiz & Code Blocks
                                 with Copy Code, Voice Input & Full-Screen Mode
                               * Multi-provider AI (Google Gemini, Groq, OpenAI)
@@ -87,13 +96,18 @@ Progressive Web App (PWA) mobile installation support:
 
 [D] Student Profile Portal
   - Dedicated student login (Roll + Password/Registration) showing personal
-    academic info, subject-wise & overall attendance progress, semester GPA /
-    CGPA summary, and self-service password change.
+    info (Phone, Email, Blood Group), subject-wise & overall attendance
+    progress, Date-Wise Attendance History (with Subject/Status/Date filters),
+    semester GPA / CGPA summary, and self-service password change.
 
-[E] Progressive Web App (PWA)
-  - Dedicated manifest.json & public_notice/manifest.json + network-first sw.js
-    allowing Android, iPhone, and Desktop users to install CRIMS like a native
-    app without caching sensitive session pages.
+[E] Custom Error Pages & Progressive Web App (PWA)
+  - Interactive Error Pages : Branded mobile-first error pages (400, 401, 403,
+                              404, 429, 500, 503) with playable mini-games and
+                              unique reference IDs across all portals.
+  - PWA Support             : Dedicated manifest.json & public_notice/manifest.json
+                              + network-first sw.js allowing Android, iPhone,
+                              and Desktop users to install CRIMS like a native
+                              app without caching sensitive session pages.
 
 --------------------------------------------------------------------------------
 3. SECURITY ARCHITECTURE

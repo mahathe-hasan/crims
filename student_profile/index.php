@@ -4,6 +4,7 @@ crims_validate_request(['GET', 'POST'], 32768);
 crims_enforce_rate_limit('student_portal', 120, 60);
 crims_start_session();
 require_once("../config/database.php");
+require_once("../config/ai_config.php");
 
 if (!isset($_SESSION['student_portal_id']) || ($_SESSION['auth_role'] ?? '') !== 'student' || isset($_SESSION['admin_id'])) {
     header("Location: login.php");
@@ -11,6 +12,9 @@ if (!isset($_SESSION['student_portal_id']) || ($_SESSION['auth_role'] ?? '') !==
 }
 
 $student_id = (int)$_SESSION['student_portal_id'];
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+    crims_record_portal_usage('student_profile', (string)$student_id);
+}
 $pass_msg = '';
 $pass_msg_type = 'success';
 

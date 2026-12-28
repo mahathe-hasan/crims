@@ -4,6 +4,9 @@ require_once("../config/ai_config.php");
 crims_validate_request(['GET', 'HEAD'], 16384);
 crims_enforce_rate_limit('public_notice', 120, 60);
 $crimsAiSettings = crims_ai_get_settings();
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+    crims_record_portal_usage('student_portal');
+}
 
 if (file_exists("../config/database.php")) {
     require_once("../config/database.php");
@@ -188,7 +191,7 @@ window.CRIMS_AI_CONFIG = <?= json_encode([
 ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
 </script>
 <link rel="stylesheet" href="../assets/css/crims_ai.css?v=5">
-<script src="../assets/js/crims_ai.js?v=9" defer></script>
+<script src="../assets/js/crims_ai.js?v=10" defer></script>
 <?php endif; ?>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">

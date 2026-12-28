@@ -2,25 +2,60 @@
  * Copyright (c) 2026 MD. MAHATHE HASAN TUHIN. All Rights Reserved.
  */
 (function () {
-    const STORAGE_KEY = 'crims_ai_chat_history_v1';
+    const MEMORY_KEY = 'crims_ai_memory_30d_v1';
+    const LEGACY_KEY = 'crims_ai_chat_history_v1';
+    const MEMORY_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+    const MAX_MEMORY_ITEMS = 60;
     const API_URL = 'ai_chat.php';
 
-    let history = [];
+    let visibleChat = []; // Starts empty on every page reload/re-open
+    let memory = [];      // Persistent 30-day hidden memory (never wiped on reload/reset)
     let isBusy = false;
 
-    function loadHistory() {
+    function loadMemory() {
+        const cutoff = Date.now() - MEMORY_TTL_MS;
         try {
-            const raw = localStorage.getItem(STORAGE_KEY);
+            let raw = localStorage.getItem(MEMORY_KEY);
+            if (!raw) {
+                // One-time migration from legacy key if present
+                const legacy = localStorage.getItem(LEGACY_KEY);
+                if (legacy) {
+                    const oldArr = JSON.parse(legacy);
+                    if (Array.isArray(oldArr) && oldArr.length > 0) {
+                        const now = Date.now();
+                        const migrated = oldArr.slice(-MAX_MEMORY_ITEMS).map((it) => ({
+                            role: it.role === 'assistant' ? 'assistant' : 'user',
+                            content: String(it.content || ''),
+                            ts: now
+                        })).filter((it) => it.content !== '');
+                        localStorage.setItem(MEMORY_KEY, JSON.stringify(migrated));
+                    }
+                    localStorage.removeItem(LEGACY_KEY);
+                    raw = localStorage.getItem(MEMORY_KEY);
+                }
+            }
             const parsed = raw ? JSON.parse(raw) : [];
-            return Array.isArray(parsed) ? parsed.slice(-30) : [];
+            if (!Array.isArray(parsed)) return [];
+            const valid = parsed
+                .filter((it) => it && typeof it.content === 'string' && it.content.trim() !== '' && (!it.ts || Number(it.ts) >= cutoff))
+                .slice(-MAX_MEMORY_ITEMS);
+            if (valid.length !== parsed.length) {
+                localStorage.setItem(MEMORY_KEY, JSON.stringify(valid));
+            }
+            return valid;
         } catch (_) {
             return [];
         }
     }
 
-    function saveHistory() {
+    function saveMemory() {
+        const cutoff = Date.now() - MEMORY_TTL_MS;
         try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-30)));
+            const cleaned = memory
+                .filter((it) => it && typeof it.content === 'string' && it.content.trim() !== '' && (!it.ts || Number(it.ts) >= cutoff))
+                .slice(-MAX_MEMORY_ITEMS);
+            memory = cleaned;
+            localStorage.setItem(MEMORY_KEY, JSON.stringify(cleaned));
         } catch (_) {}
     }
 
@@ -147,7 +182,7 @@
                 '<div>' + escapeHtml(wMsg) + '</div>';
             msgsEl.appendChild(welcome);
 
-            history.forEach((item) => appendBubble(item.role, item.content, item.time || ''));
+            visibleChat.forEach((item) => appendBubble(item.role, item.content, item.time || ''));
             msgsEl.scrollTop = msgsEl.scrollHeight;
         }
 
@@ -209,10 +244,11 @@
             inputEl.value = '';
 
             const nowTime = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
-            const priorHistory = history.slice(-6).map((h) => ({ role: h.role, content: h.content }));
+            const priorHistory = memory.slice(-10).map((h) => ({ role: h.role, content: h.content }));
 
-            history.push({ role: 'user', content: msg, time: nowTime });
-            saveHistory();
+            visibleChat.push({ role: 'user', content: msg, time: nowTime });
+            memory.push({ role: 'user', content: msg, ts: Date.now() });
+            saveMemory();
             appendBubble('user', msg, nowTime);
             showTyping();
 
@@ -232,14 +268,14 @@
                     ? String(data.reply)
                     : 'দুঃখিত জান, এখন উত্তর তৈরি করতে সমস্যা হচ্ছে। একটু পর আবার চেষ্টা করো।';
                 const replyTime = (data && data.time) ? data.time : nowTime;
-                history.push({ role: 'assistant', content: replyText, time: replyTime });
-                saveHistory();
+                visibleChat.push({ role: 'assistant', content: replyText, time: replyTime });
+                memory.push({ role: 'assistant', content: replyText, ts: Date.now() });
+                saveMemory();
                 appendBubble('assistant', replyText, replyTime);
             } catch (_) {
                 hideTyping();
                 const errReply = 'দুঃখিত জান, সার্ভারের সাথে সংযোগ করতে সমস্যা হয়েছে। একটু পর আবার চেষ্টা করো।';
-                history.push({ role: 'assistant', content: errReply, time: nowTime });
-                saveHistory();
+                visibleChat.push({ role: 'assistant', content: errReply, time: nowTime });
                 appendBubble('assistant', errReply, nowTime);
             } finally {
                 isBusy = false;
@@ -279,8 +315,8 @@
         });
 
         document.getElementById('crimsAiReset').addEventListener('click', () => {
-            history = [];
-            saveHistory();
+            // Clear only visible chat box; keep 30-day memory intact
+            visibleChat = [];
             renderAll();
             inputEl.focus();
         });
@@ -359,7 +395,8 @@
             };
         }
 
-        history = loadHistory();
+        memory = loadMemory();
+        visibleChat = [];
         renderAll();
     }
 
