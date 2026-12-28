@@ -191,7 +191,7 @@ window.CRIMS_AI_CONFIG = <?= json_encode([
 ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
 </script>
 <link rel="stylesheet" href="../assets/css/crims_ai.css?v=5">
-<script src="../assets/js/crims_ai.js?v=12" defer></script>
+<script src="../assets/js/crims_ai.js?v=14" defer></script>
 <?php endif; ?>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">

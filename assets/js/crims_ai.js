@@ -4,13 +4,34 @@
 (function () {
     const MEMORY_KEY = 'crims_ai_memory_30d_v1';
     const LEGACY_KEY = 'crims_ai_chat_history_v1';
+    const PROFILE_KEY = 'crims_ai_user_profile_v1'; // Permanent per-browser custom names (never expires)
     const MEMORY_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
     const MAX_MEMORY_ITEMS = 60;
     const API_URL = 'assistant_api.php';
 
     let visibleChat = []; // Starts empty on every page reload/re-open
     let memory = [];      // Persistent 30-day hidden memory (never wiped on reload/reset)
+    let userProfile = { aiName: '', userName: '' }; // Permanent custom names for this browser
     let isBusy = false;
+
+    function loadProfile() {
+        try {
+            const raw = localStorage.getItem(PROFILE_KEY);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return {
+                aiName: typeof parsed.aiName === 'string' ? parsed.aiName.trim().slice(0, 40) : '',
+                userName: typeof parsed.userName === 'string' ? parsed.userName.trim().slice(0, 40) : ''
+            };
+        } catch (_) {
+            return { aiName: '', userName: '' };
+        }
+    }
+
+    function saveProfile() {
+        try {
+            localStorage.setItem(PROFILE_KEY, JSON.stringify(userProfile));
+        } catch (_) {}
+    }
 
     function loadMemory() {
         const cutoff = Date.now() - MEMORY_TTL_MS;
@@ -115,24 +136,24 @@
         fab.id = 'crimsAiFab';
         fab.type = 'button';
         fab.className = 'crims-ai-fab';
-        fab.setAttribute('aria-label', 'Open CRIMS AI Academic Assistant');
+        fab.setAttribute('aria-label', 'Sahajjo lagbe? Open Academic Assistant');
         fab.innerHTML =
-            '<span class="crims-ai-fab-icon"><i class="fa-solid fa-robot"></i></span>' +
-            '<span>CRIMS AI</span>';
+            '<span class="crims-ai-fab-icon"><i class="fa-solid fa-comment-dots"></i></span>' +
+            '<span>Sahajjo lagbe?</span>';
 
         const panel = document.createElement('div');
         panel.id = 'crimsAiPanel';
         panel.className = 'crims-ai-panel';
         panel.setAttribute('role', 'dialog');
-        panel.setAttribute('aria-label', 'CRIMS AI – Academic Assistant');
+        panel.setAttribute('aria-label', 'Sahajjo lagbe? – Academic Assistant');
 
         panel.innerHTML = `
             <div class="crims-ai-head">
                 <div class="crims-ai-brand">
-                    <div class="crims-ai-avatar"><i class="fa-solid fa-robot"></i></div>
+                    <div class="crims-ai-avatar"><i class="fa-solid fa-comment-dots"></i></div>
                     <div>
-                        <div class="crims-ai-title">CRIMS AI – Academic Assistant</div>
-                        <div class="crims-ai-sub">Notice • Job/Sessional • Routine • Study Help</div>
+                        <div class="crims-ai-title" id="crimsAiTitle">CRIMS Assistant</div>
+                        <div class="crims-ai-sub"><span style="color:#22c55e;">●</span> Online • Always ready to help</div>
                     </div>
                 </div>
                 <div class="crims-ai-head-actions">
@@ -174,7 +195,7 @@
             // Welcome card (uses Admin custom welcome title & message if configured)
             const aiCfg = window.CRIMS_AI_CONFIG || {};
             const wTitle = aiCfg.welcomeTitle || 'হ্যালো জান! 👋';
-            const wMsg   = aiCfg.welcomeMessage || 'আমি তোমার CRIMS AI – Academic Assistant। পরীক্ষা, অ্যাসাইনমেন্ট, জব/সেশনাল, ক্লাস রুটিন বা পড়াশোনার যেকোনো প্রশ্ন করতে পারো!';
+            const wMsg   = aiCfg.welcomeMessage || 'বলো, আজকে তোমার কী সাহায্য লাগবে? ক্লাস রুটিন, পরীক্ষা, নোটিশ বা পড়াশোনা—যেকোনো কিছু জিজ্ঞেস করতে পারো!';
             const welcome = document.createElement('div');
             welcome.className = 'crims-ai-welcome';
             welcome.innerHTML =
@@ -254,7 +275,7 @@
 
             try {
                 const formBody = new URLSearchParams();
-                formBody.set('payload', JSON.stringify({ message: msg, history: priorHistory }));
+                formBody.set('payload', JSON.stringify({ message: msg, history: priorHistory, profile: userProfile }));
                 const res = await fetch(API_URL, {
                     method: 'POST',
                     credentials: 'same-origin',
@@ -281,6 +302,20 @@
                 if (data.silent === true) {
                     // Silent ignore for abusive / 18+ messages — no AI reply shown
                     return;
+                }
+                if (data.profile_update && typeof data.profile_update === 'object') {
+                    let changed = false;
+                    if (typeof data.profile_update.aiName === 'string' && data.profile_update.aiName.trim() !== '') {
+                        userProfile.aiName = data.profile_update.aiName.trim().slice(0, 40);
+                        changed = true;
+                        const titleEl = document.getElementById('crimsAiTitle');
+                        if (titleEl) titleEl.textContent = userProfile.aiName;
+                    }
+                    if (typeof data.profile_update.userName === 'string' && data.profile_update.userName.trim() !== '') {
+                        userProfile.userName = data.profile_update.userName.trim().slice(0, 40);
+                        changed = true;
+                    }
+                    if (changed) saveProfile();
                 }
                 const replyText = data.reply
                     ? String(data.reply)
@@ -415,6 +450,11 @@
         }
 
         memory = loadMemory();
+        userProfile = loadProfile();
+        if (userProfile.aiName) {
+            const titleEl = document.getElementById('crimsAiTitle');
+            if (titleEl) titleEl.textContent = userProfile.aiName;
+        }
         visibleChat = [];
         renderAll();
     }

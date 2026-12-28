@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'enabled'         => $enabled,
             'tone'            => $tone,
             'welcome_title'   => $wTitle !== '' ? $wTitle : ($tone === 'love' ? 'হ্যালো জান! 👋' : ($tone === 'friendly' ? 'হ্যালো বন্ধু! 👋' : 'স্বাগতম! 👋')),
-            'welcome_message' => $wMsg !== '' ? $wMsg : 'আমি তোমার CRIMS AI – Academic Assistant। পরীক্ষা, অ্যাসাইনমেন্ট, জব/সেশনাল, ক্লাস রুটিন বা পড়াশোনার যেকোনো প্রশ্ন করতে পারো!',
+            'welcome_message' => $wMsg !== '' ? $wMsg : 'বলো, আজকে তোমার কী সাহায্য লাগবে? ক্লাস রুটিন, পরীক্ষা, নোটিশ বা পড়াশোনা—যেকোনো কিছু জিজ্ঞেস করতে পারো!',
         ];
         crims_ai_save_settings($aiSettings);
         $msg = 'CRIMS AI settings updated successfully!';

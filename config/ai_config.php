@@ -54,7 +54,7 @@ if (!function_exists('crims_ai_get_settings')) {
             'enabled'         => true,
             'tone'            => 'love', // 'love' | 'friendly' | 'formal'
             'welcome_title'   => 'হ্যালো জান! 👋',
-            'welcome_message' => 'আমি তোমার CRIMS AI – Academic Assistant। পরীক্ষা, অ্যাসাইনমেন্ট, জব/সেশনাল, ক্লাস রুটিন বা পড়াশোনার যেকোনো প্রশ্ন করতে পারো!',
+            'welcome_message' => 'বলো, আজকে তোমার কী সাহায্য লাগবে? ক্লাস রুটিন, পরীক্ষা, নোটিশ বা পড়াশোনা—যেকোনো কিছু জিজ্ঞেস করতে পারো!',
         ];
         $file = crims_ai_settings_file();
         if (!file_exists($file)) {

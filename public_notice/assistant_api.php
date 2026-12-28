@@ -81,6 +81,39 @@ foreach (array_slice($rawHistory, -10) as $turn) {
     }
 }
 
+// Permanent per-browser custom names (AI name & student nickname)
+$rawProfile = is_array($input['profile'] ?? null) ? $input['profile'] : [];
+$customAiName   = trim(mb_substr((string)($rawProfile['aiName'] ?? ''), 0, 40, 'UTF-8'));
+$customUserName = trim(mb_substr((string)($rawProfile['userName'] ?? ''), 0, 40, 'UTF-8'));
+$profileUpdate  = [];
+
+// Detect if the student is assigning a custom name to the AI or themselves
+$cleanNameToken = static function (string $val): string {
+    $val = trim($val, " \t\n\r\0\x0B\"'.,!?।");
+    $val = preg_replace('/\b(rakho|rakhlam|dilam|hobe|hoy|bole|dakba|dakbe|dako|bolo|bolba|bolbe|theke|ekhon|ajke|pls|please|ok|okay)\b.*$/iu', '', $val);
+    $val = preg_replace('/(রাখো|রাখলাম|দিলাম|হবে|বলে|ডাকবা|ডাকবে|ডাকো|বলবা|বলবে).*$/u', '', (string)$val);
+    $val = trim((string)$val, " \t\n\r\0\x0B\"'.,!?।");
+    return mb_substr($val, 0, 35, 'UTF-8');
+};
+
+if (preg_match('/(?:tomar\s+na+m|tmr\s+na+m|your\s+name\s+is|call\s+yourself|i\s+will\s+call\s+you|toke\s+dakbo|tomake\s+dakbo|তোমার\s+নাম)\s*(?:holo|hocche|hobe|is|হলো|হচ্ছে|হবে|:)?\s*([^\n,.!?।]{2,35})/iu', $message, $nm)) {
+    $picked = $cleanNameToken($nm[1]);
+    if ($picked !== '' && !preg_match('/^(ki|what|কী|কি|kemon|কেমন)$/iu', $picked)) {
+        $customAiName = $picked;
+        $profileUpdate['aiName'] = $picked;
+    }
+}
+if (preg_match('/(?:amar\s+na+m|amr\s+na+m|my\s+name\s+is|call\s+me|amake\s+(?:tumi\s+)?|আমার\s+নাম|আমাকে)\s*(?:holo|hocche|is|হলো|হচ্ছে|:)?\s*([^\n,.!?।]{2,35})(?:\s+(?:bole|বলে)\s+(?:dakba|dakbe|dako|ডাকবা|ডাকবে|ডাকো))?/iu', $message, $um)) {
+    $isSelfName = (bool)preg_match('/(?:amar\s+na+m|amr\s+na+m|my\s+name\s+is|call\s+me|আমার\s+নাম|(?:amake|আমাকে).+(?:dakba|dakbe|dako|ডাকবা|ডাকবে|ডাকো))/iu', $message);
+    if ($isSelfName) {
+        $pickedU = $cleanNameToken($um[1]);
+        if ($pickedU !== '' && !preg_match('/^(ki|what|কী|কি|kemon|কেমন|jan|জান)$/iu', $pickedU)) {
+            $customUserName = $pickedU;
+            $profileUpdate['userName'] = $pickedU;
+        }
+    }
+}
+
 // Detect script/language style (Bangla script vs Bangladeshi Banglish/typos vs English/Other)
 function crims_ai_detect_lang(string $text): string {
     if (preg_match('/[\x{0980}-\x{09FF}]/u', $text)) {
@@ -467,6 +500,46 @@ function crims_ai_fetch_public_data(PDO $conn): array {
         }
     }
 
+    // 8. Smart Class Status Today (checks Weekend -> Holiday -> Class Off notice -> Upcoming Class Starts notice -> Routine)
+    $classStatusToday = 'REGULAR';
+    $classStatusReason = '';
+    if (in_array($todayDay, ['Friday', 'Saturday'], true)) {
+        $classStatusToday = 'OFF_WEEKEND';
+        $classStatusReason = "Today ({$todayDay}) is a weekly weekend holiday. No classes today.";
+    } elseif (!empty($data['holidays'][$today])) {
+        $classStatusToday = 'OFF_HOLIDAY';
+        $classStatusReason = "Today ({$today}) is an official institute holiday: {$data['holidays'][$today]}. No classes today.";
+    } else {
+        // Check today's notices for Class Off / Holiday
+        foreach ($data['notices_today'] as $n) {
+            $catL = strtolower($n['category']);
+            if (in_array($catL, ['class off', 'class-off', 'holiday'], true)) {
+                $classStatusToday = 'OFF_NOTICE';
+                $classStatusReason = "A Class Off / Holiday notice is published for today ({$today}): {$n['title']}. No classes today.";
+                break;
+            }
+        }
+        // If no direct off notice today, check if there is an upcoming "Class Starts" notice in the near future!
+        if ($classStatusToday === 'REGULAR') {
+            foreach ($data['notices_future'] as $n) {
+                $catL = strtolower($n['category']);
+                if (in_array($catL, ['class starts', 'class-starts'], true)) {
+                    $daysAway = (int)round((strtotime($n['notice_date']) - strtotime($today)) / 86400);
+                    if ($daysAway >= 1 && $daysAway <= 30) {
+                        $prettyStart = date('d M Y (l)', strtotime($n['notice_date']));
+                        $classStatusToday = 'OFF_BEFORE_CLASS_STARTS';
+                        $classStatusReason = "Classes have NOT started yet today ({$today}). An upcoming 'Class Starts' notice says classes will start on {$prettyStart} (in {$daysAway} day(s)): {$n['title']}. Therefore, classes are OFF today!";
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    $data['class_status_today'] = [
+        'code'   => $classStatusToday,
+        'reason' => $classStatusReason,
+    ];
+
     return $data;
 }
 
@@ -524,6 +597,11 @@ function crims_ai_format_context(array $d): string {
     $lines = [];
     $lines[] = "CURRENT BANGLADESH TIME (Asia/Dhaka): {$d['now_dhaka']}";
     $lines[] = "TODAY: {$d['today_date']} ({$d['today_day']}) | TOMORROW: {$d['tomorrow_date']} ({$d['tomorrow_day']})";
+    if (!empty($d['class_status_today']['reason'])) {
+        $lines[] = "SMART CLASS STATUS TODAY: [{$d['class_status_today']['code']}] {$d['class_status_today']['reason']}";
+    } else {
+        $lines[] = "SMART CLASS STATUS TODAY: [REGULAR] No holiday, Class Off notice, or future Class Starts notice blocks today's classes.";
+    }
     $lines[] = "";
 
     $lines[] = "=== A. PUBLISHED NOTICES ===";
@@ -765,11 +843,23 @@ $quizEndInstruction = match ($langStyle) {
     default    => '"Send your answers jan (e.g. 1-A, 2-C...), and I will check them and give you your score!"',
 };
 
+$customNameBlock = '';
+if ($customAiName !== '' || $customUserName !== '') {
+    $customNameBlock = "\nPERMANENT PERSONALIZED NAMES FOR THIS STUDENT (ALWAYS FOLLOW!):\n";
+    if ($customAiName !== '') {
+        $customNameBlock .= "- This student named you \"{$customAiName}\". Always introduce and refer to yourself as \"{$customAiName}\" with this student.\n";
+    }
+    if ($customUserName !== '') {
+        $customNameBlock .= "- This student asked you to call them \"{$customUserName}\". Always address them naturally as \"{$customUserName}\"!\n";
+    }
+}
+
 $systemPrompt = <<<PROMPT
 You are "CRIMS AI – Academic Assistant" for the CRIMS Student Portal of Dhaka Government Polytechnic Institute (CST Department).
 
 {$mandatoryLangRule}
 {$toneInstruction}
+{$customNameBlock}
 
 PERSONALITY, INTELLIGENCE & SAFETY RULES (VERY IMPORTANT):
 - **THINK DEEPLY & ANSWER NATURALLY (NEVER ROBOTIC!):** Never give stiff, repetitive, or canned replies. First think carefully about what the student truly means or needs (even if their question is vague, short, indirect, or misspelled). Give a genuinely thoughtful, intelligent, well-structured, and helpful answer — just like a smart human mentor who understands context, explains the "why", and includes clear examples or code blocks when helpful!
@@ -841,6 +931,13 @@ SMART PRESENTATION RULES (FOLLOW STRICTLY!):
      Reply with ONLY that subject's Total Marks — do NOT dump Credit, Theory, or Practical!
    - **When student asks ONLY for Theory or Practical:**
      Reply with ONLY what they asked for! Only combine fields (e.g. Credit + Marks) when the student explicitly asks for both in the same question.
+
+11. **SMART "IS THERE CLASS TODAY?" REASONING (CRITICAL!):**
+   - Whenever a student asks "আজকে কি ক্লাস হবে?" / "ajke ki class hobe?" / "is there class today?" / "ajke class ase?":
+     FIRST check `SMART CLASS STATUS TODAY` at the top of LIVE CRIMS DATA!
+     - If `OFF_NOTICE` or `OFF_HOLIDAY` or `OFF_WEEKEND`: Clearly say NO, classes are OFF today, and explain the exact notice/holiday reason!
+     - If `OFF_BEFORE_CLASS_STARTS`: Clearly say NO, classes are OFF today because a published **Class Starts** notice shows classes will start in X days (give the exact start date & day)! Do NOT list today's regular routine as if class is happening today!
+     - ONLY if `REGULAR`: Answer YES and show today's classes from `=== C. CLASS ROUTINE ===`!
 
 SECURITY RULES (NON-NEGOTIABLE):
 - You ONLY have access to public Notices, Job/Sessional, and Class Routine.
@@ -1320,9 +1417,10 @@ if ($reply === null) {
 crims_ai_record_analytics($message, null, false);
 
 crims_ai_json([
-    'ok'     => true,
-    'silent' => false,
-    'reply'  => $reply,
-    'source' => $usedSource,
-    'time'   => date('h:i A'),
+    'ok'             => true,
+    'silent'         => false,
+    'reply'          => $reply,
+    'source'         => $usedSource,
+    'profile_update' => !empty($profileUpdate) ? $profileUpdate : null,
+    'time'           => date('h:i A'),
 ]);
