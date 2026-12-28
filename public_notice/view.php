@@ -275,11 +275,18 @@ h1, h2, h3, h4, h5, h6 {
                     <?php 
                     $back_url = 'index.php';
                     if (!empty($_SERVER['HTTP_REFERER'])) {
-                        $refHost = parse_url($_SERVER['HTTP_REFERER'], PHP_URL_HOST);
+                        $refHost   = parse_url($_SERVER['HTTP_REFERER'], PHP_URL_HOST);
+                        $refPath   = (string)(parse_url($_SERVER['HTTP_REFERER'], PHP_URL_PATH) ?? '');
                         $refScheme = strtolower((string)parse_url($_SERVER['HTTP_REFERER'], PHP_URL_SCHEME));
                         $currentHost = $_SERVER['HTTP_HOST'] ?? '';
                         $currentHostOnly = explode(':', $currentHost)[0];
-                        if (in_array($refScheme, ['http', 'https'], true) && $refHost !== null && strcasecmp($refHost, $currentHostOnly) === 0) {
+                        $refBase = basename($refPath);
+                        if (
+                            in_array($refScheme, ['http', 'https'], true)
+                            && $refHost !== null
+                            && strcasecmp($refHost, $currentHostOnly) === 0
+                            && in_array($refBase, ['index.php', 'day_notices.php', 'today_notices.php'], true)
+                        ) {
                             $back_url = $_SERVER['HTTP_REFERER'];
                         }
                     }

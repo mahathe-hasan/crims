@@ -20,9 +20,9 @@ if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['title'])){
     if (file_exists(__DIR__ . '/../config/push_config.php')) {
         require_once __DIR__ . '/../config/push_config.php';
         $catLabel  = $category !== '' ? $category : 'Notice';
-        $dtPretty  = $notice_date ? date('d M', strtotime($notice_date)) : '';
-        $pushTitle = ($is_urgent ? '🚨 Urgent ' : '📢 ') . "{$catLabel}" . ($dtPretty ? " ({$dtPretty})" : '');
-        $pushBody  = $title;
+        $dtFull    = $notice_date ? date('d-m-Y', strtotime($notice_date)) : '';
+        $pushTitle = ($is_urgent ? '🚨 CRIMS Urgent' : '📢 CRIMS') . ($dtFull ? " • {$dtFull}" : '') . " • {$catLabel}";
+        $pushBody  = '▸ ' . $title;
         $targetUrl = $newNoticeId > 0 ? "/public_notice/view.php?id={$newNoticeId}" : '/public_notice/index.php';
         crims_push_send($pushTitle, $pushBody, $targetUrl);
     }

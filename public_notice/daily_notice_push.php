@@ -42,16 +42,16 @@ if (empty($notices)) {
 }
 
 $count = count($notices);
+$todayFull = date('d-m-Y');
+$pushTitle = "⏰ CRIMS Daily Reminder • {$todayFull}";
 if ($count === 1) {
     $n = $notices[0];
     $cat = trim((string)($n['category'] ?: 'Notice'));
-    $pushTitle = "আজকের নোটিশ ({$cat}) — " . date('d M');
-    $pushBody  = trim((string)$n['title']);
+    $pushBody  = "You have 1 notice today: {$cat} — " . trim((string)$n['title']);
     $targetUrl = '/public_notice/view.php?id=' . (int)$n['id'];
 } else {
-    $pushTitle = "আজকে {$count}টি নোটিশ আছে — " . date('d M');
-    $titles = array_map(fn($n) => '[' . trim((string)($n['category'] ?: 'Notice')) . '] ' . trim((string)$n['title']), array_slice($notices, 0, 3));
-    $pushBody  = implode(' • ', $titles);
+    $cats = array_values(array_unique(array_map(fn($n) => trim((string)($n['category'] ?: 'Notice')), $notices)));
+    $pushBody  = "You have {$count} notices today: " . implode(', ', array_slice($cats, 0, 4));
     $targetUrl = '/public_notice/today_notices.php';
 }
 
