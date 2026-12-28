@@ -33,7 +33,7 @@
         rel="stylesheet">
 
     <!-- Admin CSS -->
-    <link rel="stylesheet" href="../assets/css/admin.css?v=5">
+    <link rel="stylesheet" href="../assets/css/admin.css?v=7">
 
     <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css" rel="stylesheet">
 

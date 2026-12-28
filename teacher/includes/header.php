@@ -22,7 +22,7 @@ $hasPhoto = ($teacherPhoto !== '' && file_exists(__DIR__ . '/../../uploads/' . $
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../assets/css/teacher_portal.css?v=7">
+    <link rel="stylesheet" href="../assets/css/teacher_portal.css?v=9">
 </head>
 <body class="tp-body <?= $isCiMam ? 'tp-cimam' : '' ?>">
 

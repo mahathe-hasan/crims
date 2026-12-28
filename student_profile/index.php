@@ -92,6 +92,32 @@ foreach ($subject_summary as $sub) {
 }
 $overall_att_percent = ($total_all_classes > 0) ? round(($total_all_present / $total_all_classes) * 100, 1) : 0;
 $ring_color = $overall_att_percent >= 75 ? '#10b981' : ($overall_att_percent >= 60 ? '#f59e0b' : '#ef4444');
+$is_eligible_safe = ($total_all_classes > 0 && $overall_att_percent >= 75);
+$needed_for_80 = ($total_all_classes > 0 && $overall_att_percent < 80)
+    ? max(0, (int)ceil((4 * $total_all_classes) - (5 * $total_all_present)))
+    : 0;
+
+// ৩খ. তারিখভিত্তিক নিজের উপস্থিতির হিস্ট্রি (Date-Wise Attendance History)
+$datewise_history = [];
+try {
+    $stmt_dw = $conn->prepare("
+        SELECT
+            s.class_date,
+            s.class_time,
+            COALESCE(s.course_code, 'N/A') AS course_code,
+            COALESCE(s.course_name, 'N/A') AS course_name,
+            COALESCE(s.teacher_name, '-') AS teacher_name,
+            ad.status
+        FROM attendance_details ad
+        INNER JOIN attendance_sessions s ON s.id = ad.session_id
+        WHERE ad.student_id = ?
+        ORDER BY s.class_date DESC, s.id DESC
+    ");
+    $stmt_dw->execute([$student_id]);
+    $datewise_history = $stmt_dw->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    $datewise_history = [];
+}
 
 // ৪. সেমিস্টার রেজাল্ট ও BTEB ডিপ্লোমা ইঞ্জিনিয়ারিং নিয়মে Overall CGPA হিসাব
 $results = [];
@@ -361,6 +387,29 @@ $photoPath = (!empty($photoName) && file_exists("../uploads/" . $photoName))
             padding: 18px 15px;
             text-align: center;
         }
+        /* Sleek global dark-cyan scrollbar & Date-Wise History polish */
+        html { color-scheme: dark; }
+        html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { width: 6px; height: 6px; }
+        html::-webkit-scrollbar-track, body::-webkit-scrollbar-track, *::-webkit-scrollbar-track { background: #090d16; }
+        html::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb, *::-webkit-scrollbar-thumb { background: rgba(56,189,248,0.4); border-radius: 10px; }
+        html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover, *::-webkit-scrollbar-thumb:hover { background: rgba(56,189,248,0.7); }
+        @supports not selector(::-webkit-scrollbar) {
+            * { scrollbar-width: thin; scrollbar-color: rgba(56,189,248,0.4) #090d16; }
+        }
+        .dw-filter-select {
+            background-color: #161f33 !important;
+            color: #f1f5f9 !important;
+            border: 1px solid rgba(56, 189, 248, 0.25) !important;
+            border-radius: 10px !important;
+            font-size: 0.8rem !important;
+            padding: 7px 28px 7px 11px !important;
+        }
+        .dw-filter-select:focus {
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18) !important;
+        }
+        .dw-card-present { border-left: 3px solid #10b981 !important; }
+        .dw-card-absent  { border-left: 3px solid #ef4444 !important; }
         /* Mobile button & pill alignment */
         .btn:not(.btn-close) {
             display: inline-flex;
@@ -377,12 +426,10 @@ $photoPath = (!empty($photoName) && file_exists("../uploads/" . $photoName))
             }
             .info-pills-grid .info-pill {
                 text-align: center;
-                padding: 7px 10px;
-                font-size: 0.76rem;
+                padding: 7px 6px;
+                font-size: 0.71rem;
                 border-radius: 12px;
                 white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
             }
             .modal-footer {
                 display: flex !important;
@@ -439,12 +486,57 @@ $photoPath = (!empty($photoName) && file_exists("../uploads/" . $photoName))
                     <span class="info-pill"><i class="fa-solid fa-layer-group text-primary me-1"></i> Semester: <strong class="text-white"><?= htmlspecialchars(crims_format_semester($student['semester'] ?? '')) ?></strong></span>
                     <span class="info-pill"><i class="fa-solid fa-users text-success me-1"></i> Section: <strong class="text-white"><?= htmlspecialchars($student['section']) ?></strong></span>
                     <span class="info-pill"><i class="fa-solid fa-clock text-warning me-1"></i> Shift: <strong class="text-white"><?= htmlspecialchars($student['shift']) ?></strong></span>
+                    <span class="info-pill d-sm-none"><i class="fa-solid fa-calendar-check text-info me-1"></i> Session: <strong class="text-white"><?= htmlspecialchars($student['session']) ?></strong></span>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- ২. Class Attendance Record (Overall ব্যাজ বাদ দেওয়া হয়েছে এবং নতুন Teal-Cyan কালার দেওয়া হয়েছে) -->
+    <!-- ১খ. Personal Info & Blood Group Card (Read-Only) -->
+    <div class="pro-card p-3 p-md-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold text-white mb-0">
+                <i class="fa-solid fa-address-book text-info me-2"></i> Personal Information
+            </h6>
+        </div>
+        <div class="row g-3">
+            <div class="col-12 col-md-4">
+                <div class="mobile-sub-card p-3 h-100 d-flex align-items-center gap-3">
+                    <div class="icon-badge bg-info bg-opacity-10 text-info flex-shrink-0">
+                        <i class="fa-solid fa-phone"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="small text-secondary" style="font-size:0.74rem;">Phone</div>
+                        <div class="fw-semibold text-white text-truncate"><?= htmlspecialchars(!empty($student['phone']) ? $student['phone'] : 'Not Provided') ?></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-5">
+                <div class="mobile-sub-card p-3 h-100 d-flex align-items-center gap-3">
+                    <div class="icon-badge bg-primary bg-opacity-10 text-primary flex-shrink-0">
+                        <i class="fa-solid fa-envelope"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="small text-secondary" style="font-size:0.74rem;">Email</div>
+                        <div class="fw-semibold text-white text-truncate"><?= htmlspecialchars(!empty($student['email']) ? $student['email'] : 'Not Provided') ?></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-3">
+                <div class="mobile-sub-card p-3 h-100 d-flex align-items-center gap-3">
+                    <div class="icon-badge bg-danger bg-opacity-10 text-danger flex-shrink-0">
+                        <i class="fa-solid fa-droplet"></i>
+                    </div>
+                    <div>
+                        <div class="small text-secondary" style="font-size:0.74rem;">Blood Group</div>
+                        <span class="badge bg-danger px-2 py-1 mt-1"><?= htmlspecialchars(!empty($student['blood_group']) ? $student['blood_group'] : 'N/A') ?></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ২. Class Attendance Record -->
     <div class="pro-card mb-4">
         <div class="card-banner">
             <h5 class="mb-0 fw-bold text-white"><i class="fa-solid fa-clipboard-check me-2"></i> Class Attendance Record</h5>
@@ -562,6 +654,175 @@ $photoPath = (!empty($photoName) && file_exists("../uploads/" . $photoName))
                 <div class="text-center py-4 text-secondary">
                     <i class="fa-solid fa-folder-open fa-2x mb-2 d-block"></i>
                     No class attendance records found yet.
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <!-- ২খ. Date-Wise Attendance History (তারিখভিত্তিক নিজের হাজিরা) -->
+    <div class="pro-card mb-4">
+        <div class="card-banner">
+            <h5 class="mb-0 fw-bold text-white">
+                <i class="fa-solid fa-calendar-day me-2"></i> Date-Wise Attendance History
+            </h5>
+        </div>
+
+        <div class="p-3 p-md-4">
+            <?php if (!empty($datewise_history)): ?>
+                <!-- Clean Filter Bar -->
+                <div class="row g-2 mb-3">
+                    <div class="col-12 col-md-4">
+                        <select id="dwSubFilter" class="form-select dw-filter-select">
+                            <option value="">All Subjects</option>
+                            <?php foreach ($subject_summary as $sub): ?>
+                                <option value="<?= htmlspecialchars($sub['course_code']) ?>">
+                                    <?= htmlspecialchars($sub['course_code'] . ' — ' . $sub['course_name']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <select id="dwStatusFilter" class="form-select dw-filter-select">
+                            <option value="">All Status</option>
+                            <option value="Present">Present Only</option>
+                            <option value="Absent">Absent Only</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <select id="dwRangeFilter" class="form-select dw-filter-select">
+                            <option value="all">All Time</option>
+                            <option value="7">Last 7 Days</option>
+                            <option value="30">Last 30 Days</option>
+                            <option value="month">This Month</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <input type="date" id="dwDateFilter" class="form-control dw-filter-select" title="Filter by Exact Date">
+                    </div>
+                </div>
+
+                <!-- Desktop Table -->
+                <div class="table-responsive d-none d-md-block dw-scroll" style="max-height:380px;overflow-y:auto;">
+                    <table class="table table-custom table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Code</th>
+                                <th>Subject</th>
+                                <th>Teacher</th>
+                                <th class="text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dwTableBody">
+                            <?php foreach ($datewise_history as $dw):
+                                $isPres = ($dw['status'] === 'Present');
+                            ?>
+                            <tr class="dw-row" data-sub="<?= htmlspecialchars($dw['course_code']) ?>" data-st="<?= $isPres ? 'Present' : 'Absent' ?>" data-date="<?= htmlspecialchars($dw['class_date']) ?>">
+                                <td class="text-nowrap small text-white-50">
+                                    <strong class="text-white"><?= date('d M Y', strtotime($dw['class_date'])) ?></strong>
+                                    <?php if (!empty($dw['class_time'])): ?>
+                                        <span class="ms-1">(<?= date('h:i A', strtotime($dw['class_time'])) ?>)</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="fw-bold text-warning small"><?= htmlspecialchars($dw['course_code']) ?></td>
+                                <td class="fw-semibold text-info small"><?= htmlspecialchars($dw['course_name']) ?></td>
+                                <td class="small text-secondary"><?= htmlspecialchars($dw['teacher_name']) ?></td>
+                                <td class="text-center">
+                                    <?php if ($isPres): ?>
+                                        <span class="badge bg-success rounded-pill px-3">Present</span>
+                                    <?php else: ?>
+                                        <span class="badge bg-danger rounded-pill px-3">Absent</span>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Mobile Cards -->
+                <div class="d-md-none d-flex flex-column gap-2 dw-scroll pe-1" style="max-height:380px;overflow-y:auto;" id="dwMobileList">
+                    <?php foreach ($datewise_history as $dw):
+                        $isPres = ($dw['status'] === 'Present');
+                    ?>
+                    <div class="mobile-sub-card p-3 dw-row <?= $isPres ? 'dw-card-present' : 'dw-card-absent' ?>" data-sub="<?= htmlspecialchars($dw['course_code']) ?>" data-st="<?= $isPres ? 'Present' : 'Absent' ?>" data-date="<?= htmlspecialchars($dw['class_date']) ?>">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small fw-bold text-white">
+                                <?= date('d M Y', strtotime($dw['class_date'])) ?>
+                                <?php if (!empty($dw['class_time'])): ?>
+                                    <span class="text-secondary fw-normal" style="font-size:0.72rem;">• <?= date('h:i A', strtotime($dw['class_time'])) ?></span>
+                                <?php endif; ?>
+                            </span>
+                            <?php if ($isPres): ?>
+                                <span class="badge bg-success rounded-pill px-3">Present</span>
+                            <?php else: ?>
+                                <span class="badge bg-danger rounded-pill px-3">Absent</span>
+                            <?php endif; ?>
+                        </div>
+                        <div class="small fw-semibold text-info"><?= htmlspecialchars($dw['course_name']) ?> <span class="text-warning">(<?= htmlspecialchars($dw['course_code']) ?>)</span></div>
+                        <div class="small text-secondary mt-1" style="font-size:0.74rem;"><i class="fa-solid fa-chalkboard-user me-1"></i><?= htmlspecialchars($dw['teacher_name']) ?></div>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+
+                <div id="dwEmptyMsg" class="text-center text-secondary small py-3 d-none">
+                    No attendance records match this filter.
+                </div>
+
+                <script>
+                (function(){
+                    const subEl   = document.getElementById('dwSubFilter');
+                    const stEl    = document.getElementById('dwStatusFilter');
+                    const rngEl   = document.getElementById('dwRangeFilter');
+                    const dtEl    = document.getElementById('dwDateFilter');
+                    const emptyEl = document.getElementById('dwEmptyMsg');
+                    const todayStr = '<?= date('Y-m-d') ?>';
+                    const monthPrefix = '<?= date('Y-m') ?>';
+
+                    function daysDiff(dStr) {
+                        const d1 = new Date(todayStr + 'T00:00:00');
+                        const d2 = new Date(dStr + 'T00:00:00');
+                        return Math.floor((d1 - d2) / 86400000);
+                    }
+
+                    function applyDwFilter() {
+                        const sub = subEl ? subEl.value : '';
+                        const st  = stEl ? stEl.value : '';
+                        const rng = rngEl ? rngEl.value : 'all';
+                        const exactDate = dtEl ? dtEl.value : '';
+                        let visibleDesktop = 0;
+
+                        document.querySelectorAll('.dw-row').forEach(el => {
+                            const okSub = !sub || el.dataset.sub === sub;
+                            const okSt  = !st  || el.dataset.st === st;
+                            const dt = el.dataset.date || '';
+                            let okDate = true;
+                            if (exactDate) {
+                                okDate = (dt === exactDate);
+                            } else if (rng === '7') {
+                                okDate = daysDiff(dt) <= 7;
+                            } else if (rng === '30') {
+                                okDate = daysDiff(dt) <= 30;
+                            } else if (rng === 'month') {
+                                okDate = dt.startsWith(monthPrefix);
+                            }
+
+                            const show = okSub && okSt && okDate;
+                            el.style.display = show ? '' : 'none';
+                            if (show && el.tagName === 'TR') {
+                                visibleDesktop++;
+                            }
+                        });
+
+                        if (emptyEl) emptyEl.classList.toggle('d-none', visibleDesktop > 0);
+                    }
+                    [subEl, stEl, rngEl, dtEl].forEach(el => { if (el) el.addEventListener('change', applyDwFilter); });
+                    applyDwFilter();
+                })();
+                </script>
+            <?php else: ?>
+                <div class="text-center py-3 text-secondary small">
+                    No date-wise attendance history recorded yet.
                 </div>
             <?php endif; ?>
         </div>

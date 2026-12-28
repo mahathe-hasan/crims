@@ -374,10 +374,11 @@ function crims_ai_fetch_public_data(PDO $conn): array {
         }
     }
 
-    // 6. Official Institute Holidays from config/institute_holidays.json (read-only)
+    // 6. Official Institute Holidays from config/institute_holidays*.json (supports per-year files like 2027, 2028...)
     $data['holidays'] = [];
-    $hFile = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'institute_holidays.json';
-    if (file_exists($hFile)) {
+    $cfgDir = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'config';
+    $hFiles = glob($cfgDir . DIRECTORY_SEPARATOR . 'institute_holidays*.json') ?: [];
+    foreach ($hFiles as $hFile) {
         $hMap = json_decode((string)@file_get_contents($hFile), true);
         if (is_array($hMap)) {
             foreach ($hMap as $hDate => $hName) {
@@ -667,7 +668,7 @@ function crims_ai_call_gemini(array $cfg, string $systemPrompt, array $history, 
             $chunks[] = $pt['text'];
         }
     }
-    $text = trim(implode("\n", $chunks));
+    $text = trim(implode("", $chunks));
     return $text !== '' ? $text : null;
 }
 

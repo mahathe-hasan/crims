@@ -41,17 +41,20 @@ if ($month < 1) { $month = 12; $year--; }
 if ($month > 12) { $month = 1; $year++; }
 if ($year < 2000 || $year > 2100) { $year = (int)date("Y"); }
 
-// --- Official Institute Holiday Calendar (config/institute_holidays.json) ---
+// --- Official Institute Holiday Calendar (config/institute_holidays_<year>.json or institute_holidays.json) ---
 function getGoogleBangladeshHolidays($year) {
-    $customFile = __DIR__ . '/../config/institute_holidays.json';
-    if (!file_exists($customFile)) {
+    $yr = (int)$year;
+    $yearFile = __DIR__ . "/../config/institute_holidays_{$yr}.json";
+    $baseFile = __DIR__ . '/../config/institute_holidays.json';
+    $targetFile = file_exists($yearFile) ? $yearFile : (file_exists($baseFile) ? $baseFile : null);
+    if ($targetFile === null) {
         return [];
     }
-    $all = json_decode((string)@file_get_contents($customFile), true);
+    $all = json_decode((string)@file_get_contents($targetFile), true);
     if (!is_array($all)) {
         return [];
     }
-    $prefix = (string)(int)$year . '-';
+    $prefix = $yr . '-';
     $filtered = [];
     foreach ($all as $dt => $name) {
         if (is_string($dt) && strpos($dt, $prefix) === 0 && is_string($name) && trim($name) !== '') {
@@ -184,7 +187,7 @@ window.CRIMS_AI_CONFIG = <?= json_encode([
     'welcomeMessage' => $crimsAiSettings['welcome_message'],
 ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
 </script>
-<link rel="stylesheet" href="../assets/css/crims_ai.css?v=3">
+<link rel="stylesheet" href="../assets/css/crims_ai.css?v=5">
 <script src="../assets/js/crims_ai.js?v=9" defer></script>
 <?php endif; ?>
 
@@ -219,8 +222,19 @@ body {
     background-attachment: fixed;
     font-family: 'Plus Jakarta Sans', sans-serif; 
     color: var(--text-body); 
-    padding-bottom: 70px;
+    padding-bottom: 0;
     min-height: 100vh;
+}
+@media (max-width: 768px) {
+    body { padding-bottom: 132px; }
+}
+html { color-scheme: dark; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { width: 6px; height: 6px; }
+html::-webkit-scrollbar-track, body::-webkit-scrollbar-track, *::-webkit-scrollbar-track { background: #0b0f19; }
+html::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb, *::-webkit-scrollbar-thumb { background: rgba(59,130,246,0.45); border-radius: 10px; }
+html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover, *::-webkit-scrollbar-thumb:hover { background: rgba(37,99,235,0.8); }
+@supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: rgba(59,130,246,0.45) #0b0f19; }
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -538,7 +552,7 @@ h1, h2, h3, h4, h5, h6 {
 /* মোবাইল ভিউ রেসপনসিভ */
 @media (max-width: 768px) {
     .mobile-bottom-nav { display: flex; justify-content: space-around; align-items: center; }
-    body { padding-bottom: 85px; }
+    body { padding-bottom: 132px; }
     .calendar-grid { gap: 4px; }
     .day-header { font-size: 9px; padding: 6px 2px; border-radius: 8px; }
     
@@ -971,12 +985,14 @@ $clickHandler = "onclick=\"handleDateClick('{$formattedDate}', {$holidayJson}, {
         </div>
     </div>
 
-    <div class="text-center mt-5 mb-3 text-muted">
-        <small class="d-block">© <?= date("Y"); ?> CRIMS - Dhaka Government Polytechnic Institute</small>
-        <small class="d-block mt-1" style="opacity:0.85;">Developed by <span class="text-info fw-semibold">MD. MAHATHE HASAN TUHIN</span></small>
-    </div>
-
 </div>
+
+<footer class="text-center mt-5 py-3 px-3" style="border-top: 1px solid rgba(255,255,255,0.08); background: rgba(11,16,27,0.72);">
+    <div class="container">
+        <small class="d-block text-muted" style="font-size: 0.73rem;">© <?= date("Y"); ?> CRIMS - Dhaka Government Polytechnic Institute</small>
+        <small class="d-block mt-1 text-muted" style="font-size: 0.71rem; opacity:0.85;">Developed by <span class="text-info fw-semibold">MD. MAHATHE HASAN TUHIN</span></small>
+    </div>
+</footer>
 
 <!-- মোবাইল বটম ন্যাভবার -->
 <div class="mobile-bottom-nav">

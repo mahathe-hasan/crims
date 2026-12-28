@@ -24,6 +24,37 @@ body {
     overflow-x: hidden;
 }
 
+/* Global Sleek Dark-Cyan Scrollbar */
+html { color-scheme: dark; }
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track,
+*::-webkit-scrollbar-track {
+    background: #101C2C;
+}
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-thumb {
+    background: rgba(39, 217, 232, 0.4);
+    border-radius: 10px;
+}
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover,
+*::-webkit-scrollbar-thumb:hover {
+    background: rgba(39, 217, 232, 0.7);
+}
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(39, 217, 232, 0.4) #101C2C;
+    }
+}
+
 /* Sidebar Styling */
 .sidebar {
     width: 270px !important;

@@ -360,6 +360,40 @@ body.tp-body {
 }
 
 /* Unified Button Geometry & Mobile Alignment (Teacher Portal) */
+html { color-scheme: dark; }
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.tp-body::-webkit-scrollbar,
+.tp-body *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track,
+.tp-body::-webkit-scrollbar-track,
+.tp-body *::-webkit-scrollbar-track {
+    background: #101C2C;
+}
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb,
+.tp-body::-webkit-scrollbar-thumb,
+.tp-body *::-webkit-scrollbar-thumb {
+    background: rgba(39, 217, 232, 0.4);
+    border-radius: 10px;
+}
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover,
+.tp-body::-webkit-scrollbar-thumb:hover,
+.tp-body *::-webkit-scrollbar-thumb:hover {
+    background: rgba(39, 217, 232, 0.7);
+}
+@supports not selector(::-webkit-scrollbar) {
+    html, .tp-body, .tp-body * {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(39, 217, 232, 0.4) #101C2C;
+    }
+}
+
 .tp-body .btn:not(.btn-close) {
     display: inline-flex;
     align-items: center;
