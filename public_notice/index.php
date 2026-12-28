@@ -194,16 +194,18 @@ OneSignalDeferred.push(async function(OneSignal) {
         await OneSignal.init({
             appId: <?= json_encode($crimsPushCfg['app_id']) ?>,
             serviceWorkerPath: "/OneSignalSDKWorker.js",
-            serviceWorkerParam: { scope: "/" },
+            serviceWorkerParam: { scope: "/onesignal/" },
             notifyButton: { enable: false },
             allowLocalhostAsSecureOrigin: true
         });
         if (OneSignal.Notifications && !OneSignal.Notifications.permission) {
             setTimeout(function() {
-                try { OneSignal.Slidedown.promptPush(); } catch (_) {}
-            }, 3500);
+                try { OneSignal.Slidedown.promptPush({ force: true }); } catch (_) {}
+            }, 2500);
         }
-    } catch (_) {}
+    } catch (e) {
+        console.warn('CRIMS OneSignal init error:', e);
+    }
 });
 </script>
 <?php endif; ?>

@@ -1,4 +1,9 @@
-const CACHE_NAME = 'crims-static-v8';
+// Load OneSignal v16 Push handler inside the root PWA Service Worker so PWA & Push never conflict
+try {
+  importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
+} catch (_) {}
+
+const CACHE_NAME = 'crims-static-v9';
 const STATIC_ASSETS = [
   './assets/images/dgpi_logo.png',
   './assets/images/pwa-192.png?v=2',

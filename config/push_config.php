@@ -56,7 +56,8 @@ if (!function_exists('crims_push_send')) {
 
         $payload = [
             'app_id'             => $cfg['app_id'],
-            'included_segments'  => ['Subscribed Users'],
+            'target_channel'     => 'push',
+            'included_segments'  => ['All'],
             'headings'           => ['en' => mb_substr(trim($title), 0, 120, 'UTF-8')],
             'contents'           => ['en' => mb_substr(trim($message), 0, 240, 'UTF-8')],
             'url'                => $targetUrl,
