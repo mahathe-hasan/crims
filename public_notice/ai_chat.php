@@ -101,7 +101,7 @@ function crims_ai_detect_lang(string $text): string {
         // Academic & portal Banglish / polytechnic common typos
         . 'porikkha|porikha|porika|porikaa|porikhaa|porikkh|porikh|parikkha|parikha|parika|xm|xam|exm|exms|exzam|egzam|ikjam|ekjam|'
         . 'midd|mide|midtram|midturm|midtrm|fainal|finl|fynal|semister|semistar|semestar|semstr|kuij|kuiiz|kuj|kwiz|quij|quz|clastest|clstest|vaiva|baiba|viba|biba|biva|'
-        . 'rutin|rotin|ruten|routin|routne|rutein|notis|notish|notich|notic|notise|noties|notics|notishh|'
+        . 'rutin|ruttin|routtin|rotin|ruten|routin|routne|rutein|notis|notish|notich|notic|notise|noties|notics|notishh|'
         . 'sesonal|seshonal|seshnal|sesnl|sessonal|sasonal|seshonel|'
         . 'asainment|asainmnt|asignment|assingment|assinment|asaynment|asayment|asiment|asinment|assainment|asainmet|'
         . 'paktikal|prektikal|praktikal|prectical|practikal|prectikal|prktikl|jobshit|jobsit|jbsheet|'
@@ -637,108 +637,88 @@ function crims_ai_format_context(array $d): string {
 // =========================================================================
 function crims_ai_should_research(string $msg): bool {
     $q = mb_strtolower(trim($msg), 'UTF-8');
-    if (mb_strlen($q, 'UTF-8') < 6) {
+    if (mb_strlen($q, 'UTF-8') < 8) {
         return false;
     }
-    // Skip pure greetings, short confirmations, and CRIMS-only internal portal queries
-    if (preg_match('/^(hi|hello|hey|how are you|good morning|good night|thanks?|thank you|bye|ok|okay|hmm+|yes|no|kemon\s+acho|kmn\s+aso|ki\s+koro|কেমন\s+আছো|কি\s+করো|হাই|হ্যালো|ধন্যবাদ|আসসালামু)/iu', $q)) {
+    // Skip casual chat, greetings, and CRIMS-only internal portal queries
+    if (preg_match('/^(hi|hello|hey|how are you|good morning|good night|thanks?|thank you|bye|ok|okay|hmm+|yes|no|kemon\s*(acho|aso|ase|asen|achen)|kmn\s*(acho|aso|ase)|ki\s*(koro|korcho|korso|kortaso|obostha|khobor)|tumi\s*ke|কেমন\s+আছো|কি\s+করো|হাই|হ্যালো|ধন্যবাদ|আসসালামু)/iu', $q)) {
         return false;
     }
-    if (preg_match('/\b(notis|notice|rutin|routine|porikkha|porikha|porika|class\s*test|quiz\s*test|mid\s*exam|semester\s*final|next\s*class|book\s*list|booklist|drive\s*link|result\s*link|payment\s*link|semester\s*fee|bondo|bondho|chuti|holiday|sessional|sesonal|job\s*sheet|asainment|assingment)\b|(নোটিশ|রুটিন|পরীক্ষা|পরবর্তী\s*ক্লাস|বুক\s*লিস্ট|ড্রাইভ\s*লিংক|রেজাল্ট\s*লিংক|পেমেন্ট|ছুটি|বন্ধ)/iu', $q)) {
+    if (preg_match('/\b(notis|notish|notice|rutin|ruttin|routtin|rotin|routin|routine|porikkha|porikha|porika|class\s*test|quiz\s*test|mid\s*exam|semester\s*final|next\s*class|book\s*list|booklist|drive\s*link|result\s*link|payment\s*link|semester\s*fee|bondo|bondho|chuti|holiday|sessional|sesonal|job\s*sheet|asainment|assingment)\b|(নোটিশ|রুটিন|পরীক্ষা|পরবর্তী\s*ক্লাস|বুক\s*লিস্ট|ড্রাইভ\s*লিংক|রেজাল্ট\s*লিংক|পেমেন্ট|ছুটি|বন্ধ)/iu', $q)) {
         return false;
     }
-    return true;
+    // Only trigger live web lookup for genuine factual / educational / tech queries
+    return (bool)preg_match('/\b(what|who|when|where|why|how|explain|define|history|latest|founder|capital|president|prime\s*minister|kobe\s*protisthito|protisthito|itihas|kake\s*bole|bujhiye|somporke|shomporke|java|python|html|css|php|sql|mysql|javascript|react|node|dsa|algorithm|polymorphism|oop|networking|os|dbms|cpu|ram|microprocessor|iot|cyber\s*security|polytechnic|bteb)\b|(কী|কাকে\s*বলে|ব্যাখ্যা|ইতিহাস|প্রতিষ্ঠিত|সম্পর্কে|বুঝিয়ে)/iu', $q);
 }
 
 function crims_ai_web_research(string $query, string $langStyle): string {
-    if (!function_exists('curl_init') || !function_exists('curl_multi_init') || !crims_ai_should_research($query)) {
+    if (!function_exists('curl_init') || !crims_ai_should_research($query)) {
         return '';
     }
-    // Strip conversational filler to get a clean search query
-    $topic = preg_replace('/\b(what\s+is|who\s+is|tell\s+me\s+about|explain|define|how\s+does|how\s+to|please|jan|janu|ki|kake\s+bole|bujhiye\s+dao|bolo|somporke|shomporke|details|dao|deo)\b/iu', ' ', $query);
-    $topic = preg_replace('/(কী|কি|কাকে\s+বলে|সম্পর্কে\s+বলো|বুঝিয়ে\s+দাও|জান|বলো|\?|!)/u', ' ', (string)$topic);
-    $topic = trim(preg_replace('/\s+/', ' ', (string)$topic));
-    if (mb_strlen($topic, 'UTF-8') < 2) {
-        $topic = trim($query);
-    }
-
-    $snippets = [];
-    $encoded = urlencode(mb_substr($topic, 0, 120, 'UTF-8'));
-    $wikiHost = ($langStyle === 'bn') ? 'bn.wikipedia.org' : 'en.wikipedia.org';
-
-    // Run DuckDuckGo Instant Answer + Wikipedia Search in parallel via curl_multi (max 3s)
-    $urls = [
-        'ddg'  => "https://api.duckduckgo.com/?q={$encoded}&format=json&no_html=1&skip_disambig=1",
-        'wiki' => "https://{$wikiHost}/w/api.php?action=query&list=search&srsearch={$encoded}&srlimit=2&utf8=1&format=json",
-    ];
-    $mh = curl_multi_init();
-    $handles = [];
-    foreach ($urls as $k => $u) {
-        $ch = curl_init($u);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT        => 3,
-            CURLOPT_CONNECTTIMEOUT => 2,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_USERAGENT      => 'CRIMS-AI-Academic-Assistant/1.0',
-        ]);
-        curl_multi_add_handle($mh, $ch);
-        $handles[$k] = $ch;
-    }
-    $running = null;
-    do {
-        curl_multi_exec($mh, $running);
-        if ($running) {
-            curl_multi_select($mh, 0.2);
+    try {
+        // Strip conversational filler to get a clean search query
+        $topic = preg_replace('/\b(what\s+is|who\s+is|tell\s+me\s+about|explain|define|how\s+does|how\s+to|please|jan|janu|ki|kake\s+bole|bujhiye\s+dao|bolo|somporke|shomporke|details|dao|deo)\b/iu', ' ', $query);
+        $topic = preg_replace('/(কী|কি|কাকে\s+বলে|সম্পর্কে\s+বলো|বুঝিয়ে\s+দাও|জান|বলো|\?|!)/u', ' ', (string)$topic);
+        $topic = trim(preg_replace('/\s+/', ' ', (string)$topic));
+        if (mb_strlen($topic, 'UTF-8') < 2) {
+            $topic = trim($query);
         }
-    } while ($running > 0);
 
-    $rawDdg  = curl_multi_getcontent($handles['ddg']);
-    $rawWiki = curl_multi_getcontent($handles['wiki']);
-    foreach ($handles as $ch) {
-        curl_multi_remove_handle($mh, $ch);
-        curl_close($ch);
-    }
-    curl_multi_close($mh);
+        $snippets = [];
+        $encoded = urlencode(mb_substr($topic, 0, 120, 'UTF-8'));
+        $wikiHost = ($langStyle === 'bn') ? 'bn.wikipedia.org' : 'en.wikipedia.org';
 
-    if (is_string($rawDdg) && $rawDdg !== '') {
-        $ddg = json_decode($rawDdg, true);
-        if (is_array($ddg)) {
-            $abs = trim((string)($ddg['AbstractText'] ?? ''));
-            if ($abs !== '') {
-                $src = trim((string)($ddg['AbstractSource'] ?? 'Web'));
-                $snippets[] = "[{$src}] " . mb_substr($abs, 0, 480, 'UTF-8');
-            }
-            if (!empty($ddg['RelatedTopics']) && is_array($ddg['RelatedTopics'])) {
-                $rtCount = 0;
-                foreach ($ddg['RelatedTopics'] as $rt) {
-                    if (is_array($rt) && !empty($rt['Text'])) {
-                        $snippets[] = "- " . mb_substr(trim((string)$rt['Text']), 0, 220, 'UTF-8');
-                        if (++$rtCount >= 2) break;
+        $fetchOne = function (string $u): string {
+            $ch = @curl_init($u);
+            if (!$ch) return '';
+            @curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT        => 3,
+                CURLOPT_CONNECTTIMEOUT => 2,
+                CURLOPT_USERAGENT      => 'CRIMS-AI-Academic-Assistant/1.0',
+            ]);
+            $res = @curl_exec($ch);
+            @curl_close($ch);
+            return is_string($res) ? $res : '';
+        };
+
+        // Fetch Wikipedia first (reliable on shared hosting), then DuckDuckGo if needed
+        $rawWiki = $fetchOne("https://{$wikiHost}/w/api.php?action=query&list=search&srsearch={$encoded}&srlimit=2&utf8=1&format=json");
+        if ($rawWiki !== '') {
+            $wk = json_decode($rawWiki, true);
+            $hits = $wk['query']['search'] ?? [];
+            if (is_array($hits)) {
+                foreach ($hits as $hit) {
+                    $title = trim((string)($hit['title'] ?? ''));
+                    $snip  = trim(html_entity_decode(strip_tags((string)($hit['snippet'] ?? '')), ENT_QUOTES, 'UTF-8'));
+                    if ($title !== '' && $snip !== '') {
+                        $snippets[] = "[Wikipedia: {$title}] " . mb_substr($snip, 0, 260, 'UTF-8');
                     }
                 }
             }
         }
-    }
 
-    if (is_string($rawWiki) && $rawWiki !== '') {
-        $wk = json_decode($rawWiki, true);
-        $hits = $wk['query']['search'] ?? [];
-        if (is_array($hits)) {
-            foreach ($hits as $hit) {
-                $title = trim((string)($hit['title'] ?? ''));
-                $snip  = trim(html_entity_decode(strip_tags((string)($hit['snippet'] ?? '')), ENT_QUOTES, 'UTF-8'));
-                if ($title !== '' && $snip !== '') {
-                    $snippets[] = "[Wikipedia: {$title}] " . mb_substr($snip, 0, 260, 'UTF-8');
+        if (empty($snippets)) {
+            $rawDdg = $fetchOne("https://api.duckduckgo.com/?q={$encoded}&format=json&no_html=1&skip_disambig=1");
+            if ($rawDdg !== '') {
+                $ddg = json_decode($rawDdg, true);
+                if (is_array($ddg)) {
+                    $abs = trim((string)($ddg['AbstractText'] ?? ''));
+                    if ($abs !== '') {
+                        $src = trim((string)($ddg['AbstractSource'] ?? 'Web'));
+                        $snippets[] = "[{$src}] " . mb_substr($abs, 0, 480, 'UTF-8');
+                    }
                 }
             }
         }
-    }
 
-    if (empty($snippets)) {
+        if (empty($snippets)) {
+            return '';
+        }
+        return mb_substr(implode("\n", $snippets), 0, 1200, 'UTF-8');
+    } catch (Throwable $e) {
         return '';
     }
-    return mb_substr(implode("\n", $snippets), 0, 1200, 'UTF-8');
 }
 
 $publicData = crims_ai_fetch_public_data($conn);
@@ -1073,7 +1053,7 @@ function crims_ai_local_fallback(string $message, array $d, string $lang, array 
     }
 
     // 2. Routine queries (with typo tolerance)
-    if (preg_match('/(রুটিন|রোটিন|ক্লাস|কয়টায়|কয়টায়|routine|rutin|routin|class|koytay|koyta|period)/iu', $q) && !preg_match('/(class test|ক্লাস টেস্ট)/iu', $q)) {
+    if (preg_match('/(রুটিন|রোটিন|ক্লাস|কয়টায়|কয়টায়|routine|rutin|ruttin|routtin|rotin|routin|class|koytay|koyta|period)/iu', $q) && !preg_match('/(class test|ক্লাস টেস্ট)/iu', $q)) {
         $targetDay = null;
         $dayLabelBn = '';
         $dayMap = [

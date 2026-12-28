@@ -1,8 +1,8 @@
-const CACHE_NAME = 'crims-static-v7';
+const CACHE_NAME = 'crims-static-v8';
 const STATIC_ASSETS = [
   './assets/images/dgpi_logo.png',
-  './assets/images/pwa-192.png',
-  './assets/images/pwa-512.png',
+  './assets/images/pwa-192.png?v=2',
+  './assets/images/pwa-512.png?v=2',
   './assets/css/admin.css?v=7',
   './assets/css/teacher_portal.css?v=9'
 ];
