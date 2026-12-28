@@ -1,5 +1,6 @@
 storage/
 config/mail_secret.php
 config/ai_secret.php
+config/push_secret.php
 .env
 *.log

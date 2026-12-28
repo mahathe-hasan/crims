@@ -1,7 +1,7 @@
 Options -Indexes
 
 # Block access to sensitive files and hidden dotfiles
-<FilesMatch "(^\.|setup_admin\.php|test\.php|db\.php|mail_secret\.php|ai_secret\.php|\.sql$|\.log$|\.bak$|\.env$)">
+<FilesMatch "(^\.|setup_admin\.php|test\.php|db\.php|mail_secret\.php|ai_secret\.php|push_secret\.php|\.sql$|\.log$|\.bak$|\.env$)">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>

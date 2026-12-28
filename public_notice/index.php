@@ -1,6 +1,8 @@
 <?php
 require_once("../config/security.php");
 require_once("../config/ai_config.php");
+require_once("../config/push_config.php");
+$crimsPushCfg = crims_push_get_config();
 crims_validate_request(['GET', 'HEAD'], 16384);
 crims_enforce_rate_limit('public_notice', 120, 60);
 $crimsAiSettings = crims_ai_get_settings();
@@ -183,6 +185,28 @@ function getCategoryClass($cat) {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="../assets/images/pwa-192.png">
 <script src="../assets/js/pwa.js" defer></script>
+<?php if (!empty($crimsPushCfg['enabled']) && !empty($crimsPushCfg['app_id'])): ?>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async function(OneSignal) {
+    try {
+        await OneSignal.init({
+            appId: <?= json_encode($crimsPushCfg['app_id']) ?>,
+            serviceWorkerPath: "/OneSignalSDKWorker.js",
+            serviceWorkerParam: { scope: "/" },
+            notifyButton: { enable: false },
+            allowLocalhostAsSecureOrigin: true
+        });
+        if (OneSignal.Notifications && !OneSignal.Notifications.permission) {
+            setTimeout(function() {
+                try { OneSignal.Slidedown.promptPush(); } catch (_) {}
+            }, 3500);
+        }
+    } catch (_) {}
+});
+</script>
+<?php endif; ?>
 <?php if (!empty($crimsAiSettings['enabled'])): ?>
 <script>
 window.CRIMS_AI_CONFIG = <?= json_encode([
