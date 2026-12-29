@@ -487,7 +487,11 @@ $photoPath = (!empty($photoName) && file_exists("../uploads/" . $photoName))
                 <div class="d-flex flex-wrap justify-content-center justify-content-md-start gap-2 info-pills-grid">
                     <span class="info-pill"><i class="fa-solid fa-id-badge text-warning me-1"></i> Roll: <strong class="text-white"><?= htmlspecialchars($student['roll']) ?></strong></span>
                     <span class="info-pill"><i class="fa-solid fa-address-card text-info me-1"></i> Reg No: <strong class="text-white"><?= htmlspecialchars($student['registration']) ?></strong></span>
-                    <span class="info-pill"><i class="fa-solid fa-layer-group text-primary me-1"></i> Semester: <strong class="text-white"><?= htmlspecialchars(crims_format_semester($student['semester'] ?? '')) ?></strong></span>
+                    <?php
+                        $semFull  = crims_format_semester($student['semester'] ?? '');
+                        $semShort = trim((string)preg_replace('/\s*semester$/i', '', $semFull));
+                    ?>
+                    <span class="info-pill"><i class="fa-solid fa-layer-group text-primary me-1"></i> Semester: <strong class="text-white d-sm-none"><?= htmlspecialchars($semShort) ?></strong><strong class="text-white d-none d-sm-inline"><?= htmlspecialchars($semFull) ?></strong></span>
                     <span class="info-pill"><i class="fa-solid fa-users text-success me-1"></i> Section: <strong class="text-white"><?= htmlspecialchars($student['section']) ?></strong></span>
                     <span class="info-pill"><i class="fa-solid fa-clock text-warning me-1"></i> Shift: <strong class="text-white"><?= htmlspecialchars($student['shift']) ?></strong></span>
                     <span class="info-pill d-sm-none"><i class="fa-solid fa-calendar-check text-info me-1"></i> Session: <strong class="text-white"><?= htmlspecialchars($student['session']) ?></strong></span>
